@@ -1099,8 +1099,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '03.12-m';
-const APP_BUILD = 202612032200; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-n';
+const APP_BUILD = 202612032300; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -4331,8 +4331,10 @@ function filmedTasks(r){
   return (r.filmedTasks||[]).map(([k,id])=>{ const t = findTask(k,id); return t ? { k, t, done:t.status==='done' } : null; }).filter(Boolean);
 }
 // Filmed videos are named after the place, with the chef in brackets: "Encanto (Diogo) - main teaser"
+// the venue can carry a location first ("Madeira - Oxalis"); video names use only the place
+function placeName(r){ const v = (r && r.venue || '').trim(); const i = v.indexOf(' - '); return i>0 ? v.slice(i+3).trim() : v; }
 function filmedBase(r){
-  const name = (r && r.name || '').trim(), venue = (r && r.venue || '').trim();
+  const name = (r && r.name || '').trim(), venue = placeName(r);
   if(venue && name && venue.toLowerCase()!==name.toLowerCase()) return `${venue} (${name})`;
   return venue || name || 'Untitled contact';
 }
@@ -4351,6 +4353,25 @@ function migrateFilmedPlaceNames(){
   });
   state.filmedNameRule = 1;
   return true;
+}
+// drop the location from names already made: "Madeira - Oxalis (Gonçalo) - …" → "Oxalis (Gonçalo) - …"
+function dropLocationFromNames(){
+  let changed = false;
+  (state.outreach||[]).forEach(r=>{
+    const venue = (r.venue||'').trim(), name = (r.name||'').trim();
+    if(venue.indexOf(' - ')<=0) return;
+    const olds = [name ? `${venue} (${name}) - ` : null, `${venue} - `].filter(Boolean);
+    const base = filmedBase(r) + ' - ';
+    Object.keys(state.tasks||{}).forEach(k=>{ if(!(k.startsWith('video-') || k==='maintenance')) return; (state.tasks[k]||[]).forEach(t=>{
+      ['title','splitBase'].forEach(f=>{
+        const v = t[f]; if(!v) return;
+        const m = v.match(ANY_PREFIX_RE); const pre = m ? m[0] : ''; const rest = v.slice(pre.length);
+        const old = olds.find(o=>rest.toLowerCase().startsWith(o.toLowerCase()));
+        if(old && old.toLowerCase()!==base.toLowerCase()){ t[f] = pre + base + rest.slice(old.length); changed = true; }
+      });
+    }); });
+  });
+  return changed;
 }
 function createFilmedTasks(id){
   const r = state.outreach.find(x=>x.id===id); if(!r) return;
@@ -5432,7 +5453,7 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
-  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(); if(a || b || c || d || e) save(); }
+  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(), f = dropLocationFromNames(); if(a || b || c || d || e || f) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
   root.style.padding = '0'; root.style.color = '';
