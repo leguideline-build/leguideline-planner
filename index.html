@@ -760,6 +760,8 @@
   .pub-post.ready{ --st:var(--ink); }
   .pub-post.live{ --st:var(--ink-faint); }
   .pub-post.pending{ --st:#39ff14; }
+  .pub-post.needfilm{ --st:var(--film); }
+  .pub-post.needmontage{ --st:var(--montage); }
   .pub-post.live .pub-title, .pub-post.live .pub-series{ color:var(--ink-faint); }
   .pub-post .pub-state{ color:var(--ink) !important; font-weight:700; }
   .pub-post.live .pub-state{ color:var(--ink-faint) !important; }
@@ -1028,6 +1030,23 @@
   .task .meta .reg-chip{ font-weight:700; }
   table.reg-table tr.flash td{ animation:regflash 2.4s ease; }
   .proj-tools{ display:flex; justify-content:flex-end; margin:-4px 0 10px; }
+  /* Going live: a neon tint per talk, status stays on the left bar, with a key */
+  .pub-post.talk{ background:linear-gradient(var(--tint), var(--tint)), var(--white); }
+  .pub-post.talk.live{ background:linear-gradient(var(--tint), var(--tint)), var(--white); opacity:.6; }
+  .pub-post.dim{ opacity:.18; }
+  .pub-post.dim:hover{ opacity:.6; }
+  .pub-keys{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; }
+  .pub-keys-label{ font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); margin-right:2px; }
+  .talk-chip{ all:unset; cursor:pointer; box-sizing:border-box; display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 10px; border-radius:999px; font-size:11.5px; color:var(--ink);
+    background:linear-gradient(var(--tint), var(--tint)), var(--white); box-shadow:inset 3px 0 0 var(--tintline); }
+  .talk-chip span{ font-size:10px; color:var(--ink-soft); }
+  .talk-chip:hover{ box-shadow:inset 3px 0 0 var(--tintline), inset 0 0 0 1px var(--ink-faint); }
+  .talk-chip.on{ box-shadow:inset 3px 0 0 var(--tintline), inset 0 0 0 1.5px var(--ink); font-weight:700; }
+  .talk-chip.off{ opacity:.45; }
+  .talk-chip:focus-visible{ outline:2px solid #2c20d0; outline-offset:2px; }
+  .pub-legend{ margin-left:auto; font-size:10.5px; color:var(--ink-soft); display:inline-flex; align-items:center; flex-wrap:wrap; }
+  .pub-legend i{ display:inline-block; width:3px; height:12px; border-radius:1px; margin:0 5px 0 12px; }
+  .pub-legend i:first-child{ margin-left:0; }
   .rn-list{ max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:8px; }
   .modal-box label.rn-row{ display:flex; gap:10px; align-items:flex-start; padding:9px 12px; margin:0; border-bottom:1px solid var(--line-soft); text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--ink); cursor:pointer; }
   .rn-row:last-child{ border-bottom:none; }
@@ -1099,8 +1118,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '03.12-n';
-const APP_BUILD = 202612032300; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-p';
+const APP_BUILD = 202612040100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -2793,24 +2812,77 @@ function pubState(e){
   if(e.date < todayStr()) return { cls:'missed', label:'Missed: not published' };
   const open = videoMilestones(e.t).filter(m=>m.doneKey && m.date && !m.done).map(m=>m.label.toLowerCase());
   if(!open.length) return { cls:'ready', label:'Ready' };
-  return { cls:'pending', label:'Needs ' + open.join(' + ') };
+  // film still to do: Film yellow; filmed but montage left: Montage blue
+  return { cls: open.includes('film') ? 'pending needfilm' : 'pending needmontage', label:'Needs ' + open.join(' + ') };
 }
 function pubSteps(t){
   return videoMilestones(t).filter(m=>m.doneKey && m.date)
     .map(m=>`<span class="pub-step step-${m.label.toLowerCase()} ${m.done?'done':''}" title="${m.label} ${m.done?'done':'not done yet'} · ${fmtDate(m.date)}"></span>`).join('');
 }
+/* ---- talk colours: each talk keeps one neon tint everywhere in Going live ---- */
+// neon tints that don't clash with the status bar: Film yellow, Montage blue, missed magenta
+const TALK_NEON = ['#00e5ff','#ff6b00','#8a2be2','#ffb800','#00c2a8','#ff2e4d','#c77dff','#00a3ff'];
+let pubFocus = null;   // a talk key: highlight only its posts
+function talkOf(e){
+  if(e.k!=='video-talk') return null;
+  const r = e.t.contactId ? (state.outreach||[]).find(x=>x.id===e.t.contactId) : null;
+  if(r && (placeName(r) || r.name)) return (placeName(r) || r.name).trim();
+  const p = splitVideoTitle(e.t.splitBase || e.t.title); if(!p || !p.name) return null;
+  const n = p.name;
+  if(/\(/.test(n)){ const before = n.replace(/\s*\(.*$/, ''); const segs = before.split(' - '); return segs[segs.length-1].trim(); }
+  return n.split(' - ')[0].trim();
+}
+function talkKey(name){ return String(name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); }
+function talkColor(name){
+  const k = talkKey(name); if(!k) return null;
+  state.talkColors = state.talkColors || {};
+  if(!state.talkColors[k] || !TALK_NEON.includes(state.talkColors[k])){
+    const used = {}; Object.values(state.talkColors).forEach(c=>used[c]=(used[c]||0)+1);
+    state.talkColors[k] = TALK_NEON.slice().sort((a,b)=>(used[a]||0)-(used[b]||0) || TALK_NEON.indexOf(a)-TALK_NEON.indexOf(b))[0];
+    save();
+  }
+  return state.talkColors[k];
+}
+// month cards: "Oxalis · teaser 2", "Taste · Please, describe a restaurant to me"; the full name shows on hover
+function shortPubTitle(e){
+  const talk = talkOf(e);
+  if(talk){
+    const p = splitVideoTitle(e.t.title);
+    if(!p) return e.t.title;
+    return `${talk} · ${p.type.replace(/^additional teaser/i,'teaser')}${p.suffix}`;
+  }
+  return `${e.series} · ${String(e.t.title||'').replace(ANY_PREFIX_RE,'')}`;
+}
+function talkStyle(e){
+  const talk = talkOf(e); const c = talk && talkColor(talk);
+  const dim = pubFocus && (!talk || talkKey(talk)!==pubFocus);
+  return { cls: (c?' talk':'') + (dim?' dim':''), style: c ? ` style="--tint:${c}2e; --tintline:${c}"` : '' };
+}
+function setPubFocus(k){ pubFocus = pubFocus===k ? null : k; render(); }
+function pubTalkKey(items){
+  const talks = {};
+  items.forEach(e=>{ const t = talkOf(e); if(!t) return; const k = talkKey(t); (talks[k] = talks[k] || { name:t, n:0 }).n++; });
+  const chips = Object.entries(talks).sort((a,b)=>b[1].n-a[1].n || a[1].name.localeCompare(b[1].name)).map(([k,v])=>{
+    const c = talkColor(v.name);
+    return `<button class="talk-chip ${pubFocus===k?'on':''} ${pubFocus && pubFocus!==k?'off':''}" style="--tint:${c}2e; --tintline:${c}" onclick="setPubFocus('${k}')" title="${pubFocus===k?'Show every post again':'Highlight only '+escapeHtml(v.name)}">${escapeHtml(v.name)} <span>${v.n}</span></button>`;
+  }).join('');
+  if(pubFocus && !talks[pubFocus]) pubFocus = null;
+  const legend = `<span class="pub-legend"><i style="background:var(--film)"></i>needs film<i style="background:var(--montage)"></i>needs montage<i style="background:var(--ink)"></i>ready<i style="background:var(--ink-faint)"></i>live<i style="background:var(--publish)"></i>missed</span>`;
+  return `<div class="pub-keys">${chips ? `<span class="pub-keys-label">Talks</span>${chips}` : ''}${legend}</div>`;
+}
 function pubPost(e, withDate, mini){
   const st = e.date ? pubState(e) : { cls:'nodate', label:((COLS.find(([v])=>v===colOf(e.t.status))||[,''])[1]) + ' · no date' };
   const pl = taskPlatforms(e.t);   // formats (Trial, Short…) stay off these cards; they're counted in Platforms & formats
+  const ts = talkStyle(e);
   if(mini){
-    return `<div class="pub-post mini ${st.cls}" draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="${escapeHtml(e.series+' · '+e.t.title+' · '+st.label)}">
-      <div class="pub-title">${escapeHtml(e.t.title)}</div>
+    return `<div class="pub-post mini ${st.cls}${ts.cls}"${ts.style} draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="${escapeHtml(e.series+' · '+e.t.title+' · '+st.label)}">
+      <div class="pub-title">${escapeHtml(shortPubTitle(e))}</div>
       ${pl.length?`<div class="pub-mini-plat">${pl.map(p=>`<span class="${postedOn(e.t)[p]?'on':''}">${escapeHtml(p)}</span>`).join('')}</div>`:''}
     </div>`;
   }
   const tags = platTags(e.k, e.t);
   const canSplit = pl.length>1 && st.cls!=='live';
-  return `<div class="pub-post ${st.cls}" draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="Click to edit · drag to another day to reschedule">
+  return `<div class="pub-post ${st.cls}${ts.cls}"${ts.style} draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="Click to edit · drag to another day to reschedule">
     <div class="pub-series">${withDate&&e.date?`<b>${fmtDate(e.date)}</b> · `:''}${escapeHtml(e.series)}</div>
     <div class="pub-title">${escapeHtml(e.t.title)}</div>
     ${tags?`<div class="pub-tags">${tags}</div>`:''}
@@ -2934,15 +3006,19 @@ function publishPlanCard(){
   const t0 = todayStr();
   const r = pubRange();
   const items = all.filter(e=>e.date>=r.s && e.date<=r.e);
-  const atRisk = items.filter(e=>['missed','pending'].includes(pubState(e).cls)).length;
+  const atRisk = items.filter(e=>{ const c = pubState(e).cls; return c==='missed' || c.startsWith('pending'); }).length;
   const days = Math.round((new Date(r.e+'T12:00:00') - new Date(r.s+'T12:00:00'))/86400000)+1;
   const emptyDays = [...Array(days).keys()].filter(i=>{ const d = isoAdd(r.s,i); return d>=t0 && !items.some(e=>e.date===d); }).length;
   const summary = items.length
     ? `${items.length} post${items.length===1?'':'s'} going live${atRisk?` · <b class="risk">${atRisk} not ready</b>`:''}${emptyDays?` · ${emptyDays} empty day${emptyDays===1?'':'s'} left`:''}`
     : `Nothing scheduled to go live this ${r.unit} yet`;
   let body;
+  const inView = pubView==='month'
+    ? all.filter(e=>{ const g = isoWeekStart(new Date(r.s+'T12:00:00')); return e.date>=g && e.date<=isoAdd(r.e,7); })
+    : all.filter(e=>e.date>=r.s && e.date<=r.e || (e.date<r.s && e.date<t0 && pubState(e).cls==='missed'));
+  const keys = pubMixOn ? '' : pubTalkKey(inView);
   if(pubMixOn) body = pubMixView(r, all);
-  else if(pubView==='month') body = pubMonthGrid(r, all) + pubTray();
+  else if(pubView==='month') body = keys + pubMonthGrid(r, all) + pubTray();
   else {
     // missed posts from before the week on screen, so nothing falls off the plan
     const carried = all.filter(e=>e.date < r.s && e.date < t0 && pubState(e).cls==='missed');
@@ -2951,7 +3027,7 @@ function publishPlanCard(){
         <div class="pub-carry-head"><b>Missed from earlier weeks · ${carried.length}</b><span>Drag one onto a day above to reschedule it, open it to mark it Done, tap a platform once it’s out there, or split it by platform.</span></div>
         <div class="pub-carry-list">${carried.map(e=>pubPost(e, true)).join('')}</div>
       </div>` : '';
-    body = pubWeekGrid(r, items) + missedBox + pubTray();
+    body = keys + pubWeekGrid(r, items) + missedBox + pubTray();
   }
   const views = [['week','Week'],['month','Month']];
   return `
