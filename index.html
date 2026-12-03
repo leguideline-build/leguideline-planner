@@ -1045,8 +1045,30 @@
   .talk-chip.off{ opacity:.45; }
   .talk-chip:focus-visible{ outline:2px solid #2c20d0; outline-offset:2px; }
   .pub-legend{ margin-left:auto; font-size:10.5px; color:var(--ink-soft); display:inline-flex; align-items:center; flex-wrap:wrap; }
-  .pub-legend i{ display:inline-block; width:3px; height:12px; border-radius:1px; margin:0 5px 0 12px; }
-  .pub-legend i:first-child{ margin-left:0; }
+  .pub-legend i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin:0 5px 0 12px; }
+  /* one colour per card: the talk's (body and edge); everything else stays white with a grey edge.
+     Status is a dot and a word: Film yellow, Montage blue, black ready, grey live, magenta missed */
+  .pub-post{ border-left-color:var(--tintline, var(--line)) !important; }
+  .pub-post.talk{ box-shadow:none; }
+  .pub-mini-state{ font-size:9.5px; color:var(--ink-soft); margin-top:2px; display:flex; align-items:center; gap:4px; }
+  .pub-mini-state::before, .pub-post .pub-state::before{ content:''; flex:none; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--dot, var(--ink)); box-shadow:var(--dotring, none); margin-right:5px; vertical-align:1px; }
+  .pub-mini-state::before{ margin-right:0; }
+  .pub-post .pub-foot .pub-state{ display:inline-flex; align-items:center; }
+  .pub-post .pub-foot .pub-state::before{ align-self:center; }
+  .pub-post.needfilm{ --dot:var(--film); --dotring:inset 0 0 0 1px rgba(0,0,0,.25); }
+  .pub-post.needmontage{ --dot:var(--montage); }
+  .pub-post.needmontage .pub-mini-state, .pub-post.needmontage .pub-state{ color:var(--montage) !important; }
+  .pub-post.ready, .pub-post.partial{ --dot:var(--ink); }
+  .pub-post.live{ --dot:var(--ink-faint); }
+  .pub-post.missed{ --dot:var(--publish); }
+  .pub-post.missed .pub-mini-state, .pub-post.missed .pub-state{ color:var(--publish) !important; }
+  .pub-post.nodate{ --dot:var(--line); }
+  .pub-legend i.d-film{ background:var(--film); box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
+  .pub-legend i.d-montage{ background:var(--montage); }
+  .pub-legend i.d-ready{ background:var(--ink); }
+  .pub-legend i.d-live{ background:var(--ink-faint); }
+  .pub-legend i.d-missed{ background:var(--publish); }
+  .pub-legend i:first-of-type{ margin-left:0; }
   .rn-list{ max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:8px; }
   .modal-box label.rn-row{ display:flex; gap:10px; align-items:flex-start; padding:9px 12px; margin:0; border-bottom:1px solid var(--line-soft); text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--ink); cursor:pointer; }
   .rn-row:last-child{ border-bottom:none; }
@@ -1118,8 +1140,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '03.12-p';
-const APP_BUILD = 202612040100; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-q';
+const APP_BUILD = 202612040200; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -2867,7 +2889,7 @@ function pubTalkKey(items){
     return `<button class="talk-chip ${pubFocus===k?'on':''} ${pubFocus && pubFocus!==k?'off':''}" style="--tint:${c}2e; --tintline:${c}" onclick="setPubFocus('${k}')" title="${pubFocus===k?'Show every post again':'Highlight only '+escapeHtml(v.name)}">${escapeHtml(v.name)} <span>${v.n}</span></button>`;
   }).join('');
   if(pubFocus && !talks[pubFocus]) pubFocus = null;
-  const legend = `<span class="pub-legend"><i style="background:var(--film)"></i>needs film<i style="background:var(--montage)"></i>needs montage<i style="background:var(--ink)"></i>ready<i style="background:var(--ink-faint)"></i>live<i style="background:var(--publish)"></i>missed</span>`;
+  const legend = `<span class="pub-legend"><i class="d-film"></i>needs film<i class="d-montage"></i>needs montage<i class="d-ready"></i>ready<i class="d-live"></i>live<i class="d-missed"></i>missed</span>`;
   return `<div class="pub-keys">${chips ? `<span class="pub-keys-label">Talks</span>${chips}` : ''}${legend}</div>`;
 }
 function pubPost(e, withDate, mini){
@@ -2877,6 +2899,7 @@ function pubPost(e, withDate, mini){
   if(mini){
     return `<div class="pub-post mini ${st.cls}${ts.cls}"${ts.style} draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="${escapeHtml(e.series+' · '+e.t.title+' · '+st.label)}">
       <div class="pub-title">${escapeHtml(shortPubTitle(e))}</div>
+      <div class="pub-mini-state">${escapeHtml(st.cls.includes('needfilm')?'Needs film':st.cls.includes('needmontage')?'Needs montage':st.cls==='missed'?'Missed':st.cls==='live'?'Live':st.cls==='partial'?'Partly live':st.cls==='nodate'?'No date':'Ready')}</div>
       ${pl.length?`<div class="pub-mini-plat">${pl.map(p=>`<span class="${postedOn(e.t)[p]?'on':''}">${escapeHtml(p)}</span>`).join('')}</div>`:''}
     </div>`;
   }
