@@ -1099,8 +1099,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '03.12-k';
-const APP_BUILD = 202612032000; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-l';
+const APP_BUILD = 202612032100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -4321,6 +4321,28 @@ function filmedSeries(){ return 'talk'; }
 function filmedTasks(r){
   return (r.filmedTasks||[]).map(([k,id])=>{ const t = findTask(k,id); return t ? { k, t, done:t.status==='done' } : null; }).filter(Boolean);
 }
+// Filmed videos are named after the place, with the chef in brackets: "Encanto (Diogo) - main teaser"
+function filmedBase(r){
+  const name = (r && r.name || '').trim(), venue = (r && r.venue || '').trim();
+  if(venue && name && venue.toLowerCase()!==name.toLowerCase()) return `${venue} (${name})`;
+  return venue || name || 'Untitled contact';
+}
+// one-time: videos made earlier from a contact and named after the chef get the place first
+function migrateFilmedPlaceNames(){
+  if(state.filmedNameRule===1) return false;
+  (state.outreach||[]).forEach(r=>{
+    const name = (r.name||'').trim(), base = filmedBase(r);
+    if(!name || base===name) return;
+    const re = new RegExp('^(' + ANY_PREFIX_RE.source.slice(1) + ')?' + name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '\\s+-\\s+', 'i');
+    filmedTasks(r).forEach(({t})=>{
+      const m = re.exec(t.title||''); if(!m) return;
+      t.title = (m[1]||'') + base + ' - ' + t.title.slice(m[0].length);
+      if(t.splitBase){ const b = re.exec(t.splitBase); if(b) t.splitBase = (b[1]||'') + base + ' - ' + t.splitBase.slice(b[0].length); }
+    });
+  });
+  state.filmedNameRule = 1;
+  return true;
+}
 function createFilmedTasks(id){
   const r = state.outreach.find(x=>x.id===id); if(!r) return;
   const name = (r.name||'').trim() || 'Untitled contact';
@@ -4330,7 +4352,7 @@ function createFilmedTasks(id){
   r.filmedTasks = filmedTaskList().map(([kind, label])=>{
     const k = kind==='video' ? vk : 'maintenance';
     if(!state.tasks[k]) state.tasks[k] = [];
-    const t = { id:uid(), title:`${name} - ${label}`, notes:`From Research & Outreach${r.venue?' ('+r.venue+')':''}. Filmed ${fmtDate(t0)}.`,
+    const t = { id:uid(), title:`${filmedBase(r)} - ${label}`, notes:`From Research & Outreach${r.venue?' ('+r.venue+')':''}. Filmed ${fmtDate(t0)}.`,
       due:'', priority:r.priority||'med', status:'backlog', rank:nextRank(k), assignee:'', contactId:r.id };
     if(kind==='video'){ t.filmDue = t0; t.filmDone = true; t.editDue = ''; t.projects = r.name && r.name.trim() ? [name] : []; }
     state.tasks[k].push(t);
@@ -4360,7 +4382,7 @@ function migrateFilmedTitles(){
     changed = true;
   };
   const contactOf = t=>t.contactId ? (state.outreach||[]).find(r=>r.id===t.contactId) : null;
-  Object.keys(state.tasks||{}).forEach(k=>(state.tasks[k]||[]).forEach(t=>{ const r = contactOf(t); if(OLD_FILMED_RE.test(t.title||'')) fix(t, r && r.name); }));
+  Object.keys(state.tasks||{}).forEach(k=>(state.tasks[k]||[]).forEach(t=>{ const r = contactOf(t); if(OLD_FILMED_RE.test(t.title||'')) fix(t, r && filmedBase(r)); }));
   // one "additional teasers" card becomes numbered teasers, 3 in all
   VIDEO_SERIES.forEach(([key])=>{
     const k = 'video-'+key, list = state.tasks[k]||[];
@@ -4413,7 +4435,7 @@ function addTeaserForContact(id){
   const v = filmedTasks(r).find(x=>x.k.startsWith('video-')); if(!v) return;
   const name = (r.name||'').trim() || 'Untitled contact';
   const before = clone(state);
-  const n = { id:uid(), title:`${name} - additional teaser 1`, notes:v.t.notes||'', due:'', priority:v.t.priority||'med', status:'backlog', rank:nextRank(v.k),
+  const n = { id:uid(), title:`${filmedBase(r)} - additional teaser 1`, notes:v.t.notes||'', due:'', priority:v.t.priority||'med', status:'backlog', rank:nextRank(v.k),
     assignee:'', filmDue:v.t.filmDue||'', filmDone:!!v.t.filmDone, editDue:'', projects:taskChips(v.t,'project').slice(), contactId:r.id };
   state.tasks[v.k].push(n); r.filmedTasks = (r.filmedTasks||[]).concat([[v.k, n.id]]);
   save(); render(); toastUndo(`Added ${n.title}`, before);
@@ -5401,7 +5423,7 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
-  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = migrateTitleRule(); if(a || b || c || d) save(); }
+  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = migrateTitleRule(), e = migrateFilmedPlaceNames(); if(a || b || c || d || e) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
   root.style.padding = '0'; root.style.color = '';
