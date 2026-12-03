@@ -1031,17 +1031,17 @@
   table.reg-table tr.flash td{ animation:regflash 2.4s ease; }
   .proj-tools{ display:flex; justify-content:flex-end; margin:-4px 0 10px; }
   /* Going live: a neon tint per talk, status stays on the left bar, with a key */
-  .pub-post.talk{ background:linear-gradient(var(--tint), var(--tint)), var(--white); }
-  .pub-post.talk.live{ background:linear-gradient(var(--tint), var(--tint)), var(--white); opacity:.6; }
+  .pub-post.talk{ background:var(--white); border-left-width:4px; }
+  .pub-post.talk.live{ opacity:.6; }
   .pub-post.dim{ opacity:.18; }
   .pub-post.dim:hover{ opacity:.6; }
   .pub-keys{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; }
   .pub-keys-label{ font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); margin-right:2px; }
   .talk-chip{ all:unset; cursor:pointer; box-sizing:border-box; display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 10px; border-radius:999px; font-size:11.5px; color:var(--ink);
-    background:linear-gradient(var(--tint), var(--tint)), var(--white); box-shadow:inset 3px 0 0 var(--tintline); }
+    background:var(--white); box-shadow:inset 4px 0 0 var(--tintline), inset 0 0 0 1px var(--line); }
   .talk-chip span{ font-size:10px; color:var(--ink-soft); }
-  .talk-chip:hover{ box-shadow:inset 3px 0 0 var(--tintline), inset 0 0 0 1px var(--ink-faint); }
-  .talk-chip.on{ box-shadow:inset 3px 0 0 var(--tintline), inset 0 0 0 1.5px var(--ink); font-weight:700; }
+  .talk-chip:hover{ box-shadow:inset 4px 0 0 var(--tintline), inset 0 0 0 1px var(--ink-faint); }
+  .talk-chip.on{ box-shadow:inset 4px 0 0 var(--tintline), inset 0 0 0 1.5px var(--ink); font-weight:700; }
   .talk-chip.off{ opacity:.45; }
   .talk-chip:focus-visible{ outline:2px solid #2c20d0; outline-offset:2px; }
   .pub-legend{ margin-left:auto; font-size:10.5px; color:var(--ink-soft); display:inline-flex; align-items:center; flex-wrap:wrap; }
@@ -1140,8 +1140,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '03.12-q';
-const APP_BUILD = 202612040200; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-r';
+const APP_BUILD = 202612040300; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
