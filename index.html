@@ -1084,8 +1084,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '03.12-e';
-const APP_BUILD = 202612031400; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-f';
+const APP_BUILD = 202612031500; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -3200,6 +3200,7 @@ function taskCard(taskKey, t, isVideo, seriesLabel){
       ${status!=='backlog'?`<button data-move="${taskKey}:${t.id}:-1">◂ move</button>`:''}
       ${status!=='done'?`<button data-move="${taskKey}:${t.id}:1">move ▸</button>`:''}
       <button onclick="startEditTask('${taskKey}','${t.id}')">edit</button>
+      ${isVideo && isTeaser(t) ? `<button onclick="addTeaser('${taskKey}','${t.id}')" title="Add the next numbered additional teaser">＋ teaser</button>` : ''}
       ${moveToSelect(taskKey, t.id)}
       <span class="spacer"></span>
       <button class="del" data-deltask="${taskKey}:${t.id}">delete</button>
@@ -3287,7 +3288,7 @@ function videoTable(taskKey, entries, allSeries){
       <td>${dateCell(e,'editDue','editDone')}</td>
       <td>${dateCell(e,'due',null)}</td>
       <td><select onchange="videoField('${e.k}','${t.id}','status',this.value)">${COLS.map(([v,l])=>`<option value="${v}" ${colOf(t.status)===v?'selected':''}>${l}</option>`).join('')}</select></td>
-      <td class="row-btns"><button class="link-btn" onclick="startEditTask('${e.k}','${t.id}')">edit</button><button class="del-row" data-deltask="${e.k}:${t.id}" title="Delete">✕</button></td>
+      <td class="row-btns">${isTeaser(t)?`<button class="link-btn" onclick="addTeaser('${e.k}','${t.id}')" title="Add the next numbered additional teaser">＋ teaser</button>`:''}<button class="link-btn" onclick="startEditTask('${e.k}','${t.id}')">edit</button><button class="del-row" data-deltask="${e.k}:${t.id}" title="Delete">✕</button></td>
     </tr>`; }).join('') : `<tr><td colspan="9" class="empty-block">${entries.length?'Nothing matches these filters.':'No videos yet.'}</td></tr>`;
   const sel = (field, opts)=>`<select class="${f[field]?'on':''}" onchange="setFilter('${fKey}','${field}',this.value)" aria-label="${field}">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${f[field]===v?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
   const active = f.due || f.series || f.priority || f.who || f.status;
@@ -3304,7 +3305,7 @@ function videoTable(taskKey, entries, allSeries){
     <div class="table-scroll"><table class="outreach vtable" data-resize-id="video">
       <thead><tr>
         ${th('title','Video','')}${th('series','Series','118px')}${th('priority','Priority','86px')}${th('who','Assigned','128px')}
-        ${th('film','Film','140px')}${th('edit','Montage','140px')}${th('publish','Publish','124px')}${th('status','Status','112px')}<th data-col="actions" data-noresize="1" style="width:78px"></th>
+        ${th('film','Film','140px')}${th('edit','Montage','140px')}${th('publish','Publish','124px')}${th('status','Status','112px')}<th data-col="actions" data-noresize="1" style="width:124px"></th>
       </tr></thead>
       <tbody>${body}</tbody>
     </table></div>`;
@@ -4167,7 +4168,8 @@ function outreachCell(r, c){
         <option value="__edit">Edit statuses…</option>
       </select></span>
       ${linked.length ? `<button class="ro-linked" onclick="openFilmedTasks('${r.id}')" title="Open these tasks">${linked.filter(x=>x.done).length} of ${linked.length} tasks done</button>`
-        : r.status==='Filmed' ? `<button class="ro-linked" onclick="createFilmedTasks('${r.id}'); render();" title="Add Main teaser, Additional teasers, Full video and Check the route card">＋ Add video tasks</button>` : ''}`;
+        : r.status==='Filmed' ? `<button class="ro-linked" onclick="createFilmedTasks('${r.id}'); render();" title="Add main teaser, additional teasers 1–${FILMED_TEASERS}, full TALK and check the route card">＋ Add video tasks</button>` : ''}
+      ${linked.length ? `<button class="ro-linked" onclick="addTeaserForContact('${r.id}')" title="Add one more additional teaser for ${escapeHtml(r.name||'this contact')}">＋ teaser</button>` : ''}`;
   }
   if(c.id==='priority'){
     const p = r.priority || 'med';
@@ -4214,7 +4216,13 @@ function removeFilmedTasks(id){
 }
 
 /* ---- Filmed: a contact marked Filmed gets its own tasks (main teaser, additional teasers, full video, route card) ---- */
-const FILMED_TASKS = [['video','Main teaser'],['video','Additional teasers'],['video','Full video'],['maintenance','Check the route card']];
+// Filmed adds: main teaser, additional teasers 1–3 (add more with ＋ teaser), full TALK, route card check
+const FILMED_TEASERS = 3;
+function filmedTaskList(){
+  return [['video','main teaser']]
+    .concat([...Array(FILMED_TEASERS).keys()].map(i=>['video','additional teaser '+(i+1)]))
+    .concat([['video','full TALK'],['maintenance','check the route card']]);
+}
 function filmedSeries(){ return 'talk'; }
 function filmedTasks(r){
   return (r.filmedTasks||[]).map(([k,id])=>{ const t = findTask(k,id); return t ? { k, t, done:t.status==='done' } : null; }).filter(Boolean);
@@ -4225,10 +4233,10 @@ function createFilmedTasks(id){
   if(filmedTasks(r).length){ toast(`${name} already has its Filmed tasks`); return; }
   const series = filmedSeries(), vk = 'video-'+series, t0 = todayStr();
   if(r.name && r.name.trim() && !projectList().includes(name)){ projectList().push(name); r.filmedProject = name; } // shows up in Talks & projects
-  r.filmedTasks = FILMED_TASKS.map(([kind, label])=>{
+  r.filmedTasks = filmedTaskList().map(([kind, label])=>{
     const k = kind==='video' ? vk : 'maintenance';
     if(!state.tasks[k]) state.tasks[k] = [];
-    const t = { id:uid(), title:`${label} · ${name}`, notes:`From Research & Outreach${r.venue?' ('+r.venue+')':''}. Filmed ${fmtDate(t0)}.`,
+    const t = { id:uid(), title:`${name} - ${label}`, notes:`From Research & Outreach${r.venue?' ('+r.venue+')':''}. Filmed ${fmtDate(t0)}.`,
       due:'', priority:r.priority||'med', status:'backlog', rank:nextRank(k), assignee:'', contactId:r.id };
     if(kind==='video'){ t.filmDue = t0; t.filmDone = true; t.editDue = ''; t.projects = r.name && r.name.trim() ? [name] : []; }
     state.tasks[k].push(t);
@@ -4236,7 +4244,40 @@ function createFilmedTasks(id){
   });
   save();
   const sl = (VIDEO_SERIES.find(([k])=>k===series)||[])[1];
-  toast(`Added 3 videos to Video Prod › ${sl} and a route card check to Maintenance`);
+  toast(`Added ${FILMED_TEASERS+2} videos to Video Prod › ${sl} (main teaser, ${FILMED_TEASERS} additional teasers, full TALK) and a route card check to Maintenance`);
+}
+/* ---- additional teasers are numbered 1, 2, 3…; ＋ teaser adds the next one ---- */
+const TEASER_RE = /^(.*?)\s*[-–—]\s*additional teasers?(?:\s+(\d+))?(\s+·\s+.*)?$/i;
+function teaserInfo(t){ const m = TEASER_RE.exec(t && t.title || ''); return m ? { base:m[1].trim(), n:m[2]?+m[2]:0, suffix:m[3]||'' } : null; }
+function isTeaser(t){ return !!teaserInfo(t); }
+function addTeaser(k, id){
+  const t = findTask(k, id); const info = teaserInfo(t); if(!info) return;
+  const before = clone(state);
+  const same = (state.tasks[k]||[]).filter(x=>{ const i = teaserInfo(x); return i && i.base.toLowerCase()===info.base.toLowerCase(); });
+  // an old single "additional teasers" card becomes teaser 1
+  same.forEach(x=>{ const i = teaserInfo(x); if(!i.n){ x.title = `${i.base} - additional teaser 1${i.suffix}`; delete x.splitBase; } });
+  const max = Math.max(1, ...same.map(x=>teaserInfo(x).n||1));
+  const last = same.slice().sort((a,b)=>(a.rank||0)-(b.rank||0)).pop() || t;
+  const n = { id:uid(), title:`${info.base} - additional teaser ${max+1}`, notes:t.notes||'', due:'', priority:t.priority||'med', status:'backlog',
+    rank:(typeof last.rank==='number'?last.rank:0)+0.5, assignee:t.assignee||'', filmDue:t.filmDue||'', filmDone:!!t.filmDone, editDue:'',
+    platforms:(taskPlatforms(t)).slice(), formats:(taskFormats(t)).slice(), projects:(taskChips(t,'project')).slice() };
+  if(t.contactId){ n.contactId = t.contactId; const r = state.outreach.find(x=>x.id===t.contactId); if(r){ r.filmedTasks = (r.filmedTasks||[]).concat([[k, n.id]]); } }
+  state.tasks[k].push(n);
+  save(); render();
+  toastUndo(`Added ${n.title}`, before);
+}
+function addTeaserForContact(id){
+  const r = state.outreach.find(x=>x.id===id); if(!r) return;
+  const hit = filmedTasks(r).find(x=>isTeaser(x.t));
+  if(hit) return addTeaser(hit.k, hit.t.id);
+  // no teaser left: start from the first video of this contact
+  const v = filmedTasks(r).find(x=>x.k.startsWith('video-')); if(!v) return;
+  const name = (r.name||'').trim() || 'Untitled contact';
+  const before = clone(state);
+  const n = { id:uid(), title:`${name} - additional teaser 1`, notes:v.t.notes||'', due:'', priority:v.t.priority||'med', status:'backlog', rank:nextRank(v.k),
+    assignee:'', filmDue:v.t.filmDue||'', filmDone:!!v.t.filmDone, editDue:'', projects:taskChips(v.t,'project').slice(), contactId:r.id };
+  state.tasks[v.k].push(n); r.filmedTasks = (r.filmedTasks||[]).concat([[v.k, n.id]]);
+  save(); render(); toastUndo(`Added ${n.title}`, before);
 }
 function openFilmedTasks(id){
   const r = state.outreach.find(x=>x.id===id); if(!r) return;
