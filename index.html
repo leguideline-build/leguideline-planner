@@ -1027,6 +1027,21 @@
   .modal-box .actions .reg-left{ margin-right:auto; display:flex; gap:4px; }
   .task .meta .reg-chip{ font-weight:700; }
   table.reg-table tr.flash td{ animation:regflash 2.4s ease; }
+  .proj-tools{ display:flex; justify-content:flex-end; margin:-4px 0 10px; }
+  .rn-list{ max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+  .modal-box label.rn-row{ display:flex; gap:10px; align-items:flex-start; padding:9px 12px; margin:0; border-bottom:1px solid var(--line-soft); text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--ink); cursor:pointer; }
+  .rn-row:last-child{ border-bottom:none; }
+  .rn-row input{ margin-top:2px; }
+  .rn-row.off{ cursor:default; }
+  .rn-txt{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .rn-old{ color:var(--ink-faint); text-decoration:line-through; font-size:11.5px; }
+  .rn-old i{ font-style:normal; text-decoration:none; display:inline-block; margin-left:4px; }
+  .rn-new{ font-weight:700; }
+  .rn-new.same{ font-weight:400; color:var(--ink-soft); }
+  .rn-row.off .rn-old{ text-decoration:none; }
+  .rn-row:has(.rn-new.same) .rn-old{ text-decoration:none; }
+  .rn-row:has(.rn-new.same) .rn-new{ display:none; }
+  .rn-txt small{ font-size:10.5px; color:var(--ink-faint); }
   /* ==================== Going live: month, platforms & formats, unscheduled, split ==================== */
   .pub-controls .view-toggle button{ padding:5px 13px; font-size:12px; }
   .pub-post.nodate{ --st:var(--line); }
@@ -1084,8 +1099,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '03.12-f';
-const APP_BUILD = 202612031500; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-k';
+const APP_BUILD = 202612032000; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -1202,23 +1217,32 @@ function videoNextDate(t){
   const open = videoMilestones(t).filter(m=>m.date && !m.done).map(m=>m.date).sort();
   return open[0] || t.due || '';
 }
-/* ---- video names: every series except Talk is called "TH <Series> - Name" ---- */
-const TH_PREFIX_RE = /^\s*TH\s+(?:Taste|Product|Founder|Discovery|Other|Talk)\s*[-–—]\s*/i;
-function thTitle(seriesKey, title){
+/* ---- video names: a new video starts with its series code, and you can edit or delete it.
+   Taste, Product, Founder: "TH <Series> - "; Discovery: "D Discovery - "; Talk and Other: none. ---- */
+const SERIES_PREFIX = { taste:'TH Taste - ', product:'TH Product - ', founder:'TH Founder - ', discovery:'D Discovery - ' };
+const ANY_PREFIX_RE = /^\s*(?:TH|D)\s+(?:Taste|Product|Founder|Discovery|Other|Talk)\s*[-–—]\s*/i;
+function seriesPrefix(seriesKey){ return SERIES_PREFIX[seriesKey] || ''; }
+// moving a video between series: swap a series code it already has, leave any other title alone
+function swapSeriesPrefix(title, seriesKey){
   const raw = String(title||'');
-  const name = raw.replace(TH_PREFIX_RE, '').trim();
-  if(!name) return raw;
-  if(seriesKey==='talk') return TH_PREFIX_RE.test(raw) ? name : raw;   // Talk keeps its own names
-  const label = (VIDEO_SERIES.find(([k])=>k===seriesKey)||[])[1] || seriesKey;
-  return `TH ${label} - ${name}`;
+  if(!ANY_PREFIX_RE.test(raw)) return raw;
+  const name = raw.replace(ANY_PREFIX_RE, '');
+  return seriesPrefix(seriesKey) + name;
 }
-function normalizeVideoTitles(){
-  let changed = false;
-  VIDEO_SERIES.forEach(([k])=>(state.tasks['video-'+k]||[]).forEach(t=>{
-    const n = thTitle(k, t.title); if(n!==t.title){ t.title = n; changed = true; }
-    if(t.splitBase){ const b = thTitle(k, t.splitBase); if(b!==t.splitBase){ t.splitBase = b; changed = true; } }
-  }));
-  return changed;
+function swapAddPrefix(k, seriesKey){
+  const el = document.getElementById('f-title-'+k); if(!el) return;
+  const v = el.value;
+  if(!v.trim()) el.value = seriesPrefix(seriesKey);
+  else el.value = swapSeriesPrefix(v, seriesKey);
+  el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+}
+// one-time tidy-up of names the earlier version forced: TH Discovery → D Discovery, no TH Other
+function migrateTitleRule(){
+  if(state.titleRule===2) return false;
+  (state.tasks['video-discovery']||[]).forEach(t=>{ t.title = String(t.title||'').replace(/^\s*TH\s+Discovery\s*-\s*/i, 'D Discovery - '); if(t.splitBase) t.splitBase = t.splitBase.replace(/^\s*TH\s+Discovery\s*-\s*/i, 'D Discovery - '); });
+  (state.tasks['video-other']||[]).forEach(t=>{ t.title = String(t.title||'').replace(/^\s*TH\s+Other\s*-\s*/i, ''); if(t.splitBase) t.splitBase = t.splitBase.replace(/^\s*TH\s+Other\s*-\s*/i, ''); });
+  state.titleRule = 2;
+  return true;
 }
 function toggleMilestone(taskKey, id, doneKey){
   const t = (state.tasks[taskKey]||[]).find(t=>t.id===id); if(!t) return;
@@ -1653,7 +1677,7 @@ function isTyping(){
   const a = document.activeElement;
   if(a && a!==document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
   // a dialog with unsaved picks is open: wait, the new data shows once it closes
-  return !!document.querySelector('#edit-modal-overlay, #idea-edit-modal-overlay, #split-overlay, #signoff-overlay, #pc-overlay');
+  return !!document.querySelector('#edit-modal-overlay, #idea-edit-modal-overlay, #split-overlay, #signoff-overlay, #pc-overlay, #rn-overlay');
 }
 function softRender(){ if(isTyping()){ pendingRender = true; renderSyncFoot(); } else { pendingRender = false; render(); } }
 document.addEventListener('focusout', ()=>{ setTimeout(()=>{ if(pendingRender && !isTyping()){ pendingRender = false; render(); } }, 120); });
@@ -2419,6 +2443,7 @@ function relocate(srcK, id, dstK){
   }
   const status = colOf(item.status || 'backlog');
   const base = Object.assign({}, item, { status, priority:item.priority||'med', notes:item.notes||'', due:item.due||'', assignee:item.assignee||'' });
+  if(srcK.startsWith('video-') && dstK.startsWith('video-')){ base.title = swapSeriesPrefix(base.title, dstK.slice(6)); if(base.splitBase) base.splitBase = swapSeriesPrefix(base.splitBase, dstK.slice(6)); }
   if(dstK==='ideas'){
     base.done = status==='done';
     state.ideas.push(base);
@@ -2767,8 +2792,7 @@ function pubSteps(t){
 }
 function pubPost(e, withDate, mini){
   const st = e.date ? pubState(e) : { cls:'nodate', label:((COLS.find(([v])=>v===colOf(e.t.status))||[,''])[1]) + ' · no date' };
-  const fm = taskFormats(e.t), pl = taskPlatforms(e.t);
-  const fmTags = fm.map(f=>`<span class="pub-tag fmt">${escapeHtml(f)}</span>`).join('');
+  const pl = taskPlatforms(e.t);   // formats (Trial, Short…) stay off these cards; they're counted in Platforms & formats
   if(mini){
     return `<div class="pub-post mini ${st.cls}" draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="${escapeHtml(e.series+' · '+e.t.title+' · '+st.label)}">
       <div class="pub-title">${escapeHtml(e.t.title)}</div>
@@ -2780,7 +2804,7 @@ function pubPost(e, withDate, mini){
   return `<div class="pub-post ${st.cls}" draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="Click to edit · drag to another day to reschedule">
     <div class="pub-series">${withDate&&e.date?`<b>${fmtDate(e.date)}</b> · `:''}${escapeHtml(e.series)}</div>
     <div class="pub-title">${escapeHtml(e.t.title)}</div>
-    ${fmTags||tags?`<div class="pub-tags">${fmTags}${tags}</div>`:''}
+    ${tags?`<div class="pub-tags">${tags}</div>`:''}
     <div class="pub-foot"><span class="pub-state">${st.label}</span>${canSplit?`<button type="button" class="pub-split" onclick="openSplit('${e.k}','${e.t.id}',event)" ondragstart="event.stopPropagation()" title="Split this post by platform, so part of it can go out on another day">Split</button>`:''}</div>
   </div>`;
 }
@@ -3062,6 +3086,74 @@ function removeProject(i, ev){
   if(projSel===p) projSel = null;
   save(); render();
 }
+/* ---- one name for a talk: rename the start of every video's title, keep what comes after the last " - " ---- */
+let renameFor = null;   // { proj, name, pick:{ 'k|id': true } }
+function splitVideoTitle(title){
+  let raw = String(title||'');
+  const pre = (raw.match(ANY_PREFIX_RE)||[''])[0]; raw = raw.slice(pre.length);
+  const sm = raw.match(/(\s+·\s+[^·]+)$/); const suffix = sm ? sm[1] : ''; if(sm) raw = raw.slice(0, -suffix.length);
+  const i = raw.lastIndexOf(' - ');
+  if(i<0) return null;
+  let type = raw.slice(i+3).trim();
+  if(/^full talk$/i.test(type)) type = 'full TALK';
+  return { pre, name: raw.slice(0,i).trim(), type, suffix };
+}
+function renamedTitle(t, name){ const p = splitVideoTitle(t.title); return p && name.trim() ? `${p.pre}${name.trim()} - ${p.type}${p.suffix}` : t.title; }
+function openRename(){
+  const it = projectItems(projSel); const pick = {};
+  it.videos.forEach(({k,t})=>{ if(splitVideoTitle(t.title)) pick[k+'|'+t.id] = true; });
+  renameFor = { proj: projSel, name: projSel, pick }; render();
+  setTimeout(()=>{ const i = document.getElementById('rn-name'); if(i){ i.focus(); i.select(); } }, 30);
+}
+function closeRename(){ renameFor = null; render(); }
+function renamePreview(){
+  document.querySelectorAll('[data-rnrow]').forEach(el=>{
+    const [k,id] = el.getAttribute('data-rnrow').split('|'); const t = findTask(k,id); if(!t) return;
+    const on = !!renameFor.pick[k+'|'+id]; const nt = on ? renamedTitle(t, renameFor.name) : t.title;
+    const out = el.querySelector('.rn-new'); out.textContent = nt; out.classList.toggle('same', nt===t.title);
+  });
+}
+function applyRename(){
+  const r = renameFor; if(!r || !r.name.trim()) return;
+  const before = clone(state); let n = 0;
+  projectItems(r.proj).videos.forEach(({k,t})=>{
+    if(!r.pick[k+'|'+t.id]) return;
+    const nt = renamedTitle(t, r.name);
+    if(t.splitBase){ const b = splitVideoTitle(t.splitBase); if(b) t.splitBase = `${b.pre}${r.name.trim()} - ${b.type}`; }
+    if(!taskChips(t,'project').includes(r.proj)) t.projects = taskChips(t,'project').concat([r.proj]);   // stays under this talk
+    if(nt!==t.title){ t.title = nt; n++; }
+  });
+  renameFor = null; save(); render();
+  toastUndo(n ? `Renamed ${n} video${n===1?'':'s'} to “${r.name.trim()} - …”` : 'Nothing to rename', before);
+}
+function renderRenameModal(){
+  if(!renameFor) return '';
+  const r = renameFor; const it = projectItems(r.proj);
+  const rows = it.videos.map(({k,t})=>{
+    const ok = !!splitVideoTitle(t.title), key = k+'|'+t.id;
+    const series = (VIDEO_SERIES.find(([s])=>'video-'+s===k)||[])[1]||'';
+    return `<label class="rn-row ${ok?'':'off'}" data-rnrow="${key}">
+      <input type="checkbox" ${r.pick[key]?'checked':''} ${ok?'':'disabled'} onchange="renameFor.pick['${key}']=this.checked; renamePreview()">
+      <span class="rn-txt"><span class="rn-old">${escapeHtml(t.title)} <i>${escapeHtml(series)}</i></span>
+      <span class="rn-new">${escapeHtml(ok && r.pick[key] ? renamedTitle(t, r.name) : t.title)}</span>${ok?'':`<small>No “ - ” in the name, so it’s left as it is</small>`}</span>
+    </label>`;
+  }).join('') || `<div class="empty-block">No videos for this talk yet.</div>`;
+  return `
+  <div class="modal-overlay" id="rn-overlay" onclick="if(event.target===this) closeRename()">
+    <div class="modal-box" style="max-width:640px;">
+      <h2>One name for ${escapeHtml(r.proj)}</h2>
+      <p class="dump-sub">Type the name once. Each video keeps what comes after its last “ - ” (main teaser, additional teaser 2, full TALK…), its series code and any platform ending. “full Talk” becomes “full TALK”.</p>
+      <label>Name</label>
+      <input type="text" id="rn-name" value="${escapeHtml(r.name)}" oninput="renameFor.name=this.value; renamePreview()" onkeydown="if(event.key==='Enter') applyRename()">
+      <label>Videos · now → after</label>
+      <div class="rn-list">${rows}</div>
+      <div class="actions">
+        <button class="btn-ghost" onclick="closeRename()">Cancel</button>
+        <button class="btn-solid" onclick="applyRename()">Rename</button>
+      </div>
+    </div>
+  </div>`;
+}
 function openContact(name){ tableFilters.outreach = { q:name, cols:{} }; view = { stream:'content', subarea:'outreach' }; render(); }
 // platform tags you can tap to mark where the video is already out
 function platTags(k, t){
@@ -3112,7 +3204,8 @@ function projectCard(){
     const iRows = it.ideas.map(i=>`<div class="proj-row" onclick="startEditIdea('${i.id}')">
         <div class="proj-main"><div class="proj-title">${escapeHtml(i.title)}</div><div class="proj-meta">Bank of Ideas${i.due?' · '+fmtDate(i.due):''}</div></div>
         <span class="proj-state">${(COLS.find(([v])=>v===(i.status||'backlog'))||[,''])[1]}</span></div>`);
-    body = it.total ? `<div class="proj-grid">${sec('Videos', vRows)}${sec('Contacts', cRows)}${sec('Tasks', tRows)}${sec('Ideas', iRows)}</div>`
+    const renameBtn = it.videos.length ? `<div class="proj-tools"><button class="reg-link" onclick="openRename()" title="Give all of ${escapeHtml(projSel)}’s videos the same name">Use one name for these videos ›</button></div>` : '';
+    body = it.total ? renameBtn + `<div class="proj-grid">${sec('Videos', vRows)}${sec('Contacts', cRows)}${sec('Tasks', tRows)}${sec('Ideas', iRows)}</div>`
       : `<div class="empty-block">Nothing mentions “${escapeHtml(projSel)}” yet. Tag a video with it in the video’s Edit dialog, or use the name in a title.</div>`;
   }
   return `
@@ -3227,6 +3320,7 @@ function videoField(k, id, field, value){
   if(field==='series'){
     if('video-'+value===k || !state.tasks['video-'+value]) return;
     state.tasks[k] = state.tasks[k].filter(x=>x.id!==id);
+    t.title = swapSeriesPrefix(t.title, value); if(t.splitBase) t.splitBase = swapSeriesPrefix(t.splitBase, value);
     state.tasks['video-'+value].push(t);
     save(); render(); return;
   }
@@ -3399,8 +3493,8 @@ function kanbanBoard(taskKey, label, tagline, isVideo, allSeries){
     </div>
     <div class="add-panel ${panelOpen?'open':''}">
       <div class="row">
-        <input type="text" id="f-title-${taskKey}" placeholder="${isVideo?'Task':'Task title'}" />
-        ${isVideo?`<select id="f-series-${taskKey}" aria-label="Series">${VIDEO_SERIES.map(([k,l])=>`<option value="${k}" ${'video-'+k===taskKey?'selected':''}>${l}</option>`).join('')}</select>`:''}
+        <input type="text" id="f-title-${taskKey}" placeholder="${isVideo?'Task':'Task title'}" value="${isVideo?escapeHtml(seriesPrefix(taskKey==='video-all'?VIDEO_SERIES[0][0]:taskKey.slice(6))):''}" />
+        ${isVideo?`<select id="f-series-${taskKey}" aria-label="Series" onchange="swapAddPrefix('${taskKey}', this.value)">${VIDEO_SERIES.map(([k,l])=>`<option value="${k}" ${'video-'+k===taskKey?'selected':''}>${l}</option>`).join('')}</select>`:''}
         <select id="f-priority-${taskKey}">
           <option value="high">High priority</option>
           <option value="med" selected>Medium priority</option>
@@ -4250,6 +4344,51 @@ function createFilmedTasks(id){
 const TEASER_RE = /^(.*?)\s*[-–—]\s*additional teasers?(?:\s+(\d+))?(\s+·\s+.*)?$/i;
 function teaserInfo(t){ const m = TEASER_RE.exec(t && t.title || ''); return m ? { base:m[1].trim(), n:m[2]?+m[2]:0, suffix:m[3]||'' } : null; }
 function isTeaser(t){ return !!teaserInfo(t); }
+
+/* ---- older Filmed tasks were called "Main teaser · Diogo", "Additional teasers · Diogo"…
+   Rename them to "Diogo - main teaser" and turn one "additional teasers" card into teasers 1, 2, 3.
+   Safe to run again and on two devices at once: new teasers get fixed ids. ---- */
+const OLD_FILMED_RE = /^(Main teaser|Additional teasers?(?:\s+\d+)?|Full video|Full TALK|Check the route card)\s+·\s+(.+?)(\s+·\s+.*)?$/i;
+function migrateFilmedTitles(){
+  let changed = false;
+  const fix = (t, contactName)=>{
+    const m = OLD_FILMED_RE.exec(t.title||''); if(!m) return;
+    const name = (contactName || m[2]).trim();
+    let label = m[1].toLowerCase().replace(/^full talk$/, 'full TALK');
+    t.title = `${name} - ${label}${m[3]||''}`;
+    if(t.splitBase){ const b = OLD_FILMED_RE.exec(t.splitBase); if(b) t.splitBase = `${name} - ${b[1].toLowerCase().replace(/^full talk$/, 'full TALK')}`; }
+    changed = true;
+  };
+  const contactOf = t=>t.contactId ? (state.outreach||[]).find(r=>r.id===t.contactId) : null;
+  Object.keys(state.tasks||{}).forEach(k=>(state.tasks[k]||[]).forEach(t=>{ const r = contactOf(t); if(OLD_FILMED_RE.test(t.title||'')) fix(t, r && r.name); }));
+  // one "additional teasers" card becomes numbered teasers, 3 in all
+  VIDEO_SERIES.forEach(([key])=>{
+    const k = 'video-'+key, list = state.tasks[k]||[];
+    const groups = {};
+    list.forEach(t=>{ const i = teaserInfo(t); if(i) (groups[i.base.toLowerCase()] = groups[i.base.toLowerCase()] || []).push({ t, i }); });
+    Object.values(groups).forEach(g=>{
+      const plural = g.filter(x=>!x.i.n && /additional teasers\b/i.test(x.t.title)); if(!plural.length) return;
+      const used = new Set(g.filter(x=>x.i.n).map(x=>x.i.n));
+      let num = 1; while(used.has(num)) num++;
+      plural.forEach(x=>{ x.t.title = `${x.i.base} - additional teaser ${num}${x.i.suffix}`; if(x.t.splitBase) x.t.splitBase = `${x.i.base} - additional teaser ${num}`; });
+      used.add(num); changed = true;
+      if(plural.every(x=>x.t.status==='done')) return;
+      const src = plural.slice().sort((a,b)=>(a.t.rank||0)-(b.t.rank||0))[0].t;
+      const r = contactOf(src);
+      for(let n = 1; n <= FILMED_TEASERS; n++){
+        if(used.has(n)) continue;
+        const id = `${src.id}-t${n}`;
+        if(list.some(x=>x.id===id)) continue;
+        const nt = { id, title:`${plural[0].i.base} - additional teaser ${n}`, notes:src.notes||'', due:'', priority:src.priority||'med', status:'backlog',
+          rank:(typeof src.rank==='number'?src.rank:0) + n/100, assignee:src.assignee||'', filmDue:src.filmDue||'', filmDone:!!src.filmDone, editDue:'',
+          platforms:taskPlatforms(src).slice(), formats:taskFormats(src).slice(), projects:taskChips(src,'project').slice() };
+        if(src.contactId){ nt.contactId = src.contactId; if(r && !(r.filmedTasks||[]).some(([,i])=>i===id)) r.filmedTasks = (r.filmedTasks||[]).concat([[k, id]]); }
+        list.push(nt); used.add(n);
+      }
+    });
+  });
+  return changed;
+}
 function addTeaser(k, id){
   const t = findTask(k, id); const info = teaserInfo(t); if(!info) return;
   const before = clone(state);
@@ -5262,7 +5401,7 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
-  if(state){ const a = autoPromote(), b = linkVideoClosure(), c = normalizeVideoTitles(); if(a || b || c) save(); }
+  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = migrateTitleRule(); if(a || b || c || d) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
   root.style.padding = '0'; root.style.color = '';
@@ -5287,6 +5426,7 @@ function render(){
     ${renderRegModal()}
     ${renderSignoffModal()}
     ${renderSplitModal()}
+    ${renderRenameModal()}
   `;
   bindEvents();
   applyRegFilter();
@@ -5491,13 +5631,14 @@ function bindEvents(){
     el.addEventListener('click', ()=>{ const [period,id]=el.getAttribute('data-delritual').split(':'); delRitual(period,id); });
   });
   document.querySelectorAll('[data-addtoggle]').forEach(el=>{
-    el.addEventListener('click', ()=>{ const k=el.getAttribute('data-addtoggle'); addPanelOpen[k]=!addPanelOpen[k]; render(); });
+    el.addEventListener('click', ()=>{ const k=el.getAttribute('data-addtoggle'); addPanelOpen[k]=!addPanelOpen[k]; render();
+      if(addPanelOpen[k]){ const i = document.getElementById('f-title-'+k); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } });
   });
   document.querySelectorAll('[data-submit]').forEach(el=>{
     el.addEventListener('click', ()=>{
       const k = el.getAttribute('data-submit');
       const title = document.getElementById(`f-title-${k}`).value;
-      if(!title.trim()) return;
+      if(!title.replace(ANY_PREFIX_RE,'').trim()){ const i = document.getElementById(`f-title-${k}`); i.focus(); return; }
       const seriesSel = document.getElementById(`f-series-${k}`);
       addTask(seriesSel ? 'video-'+seriesSel.value : k, {
         title,
