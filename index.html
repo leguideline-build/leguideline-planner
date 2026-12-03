@@ -935,14 +935,157 @@
   .due-check:focus-visible{ outline:2px solid #2c20d0; outline-offset:2px; }
   .toast.undo{ pointer-events:auto; display:flex; align-items:center; gap:14px; }
   .toast.undo button{ all:unset; cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+
+  /* ==================== Video Prod › Taste › Register (scripts and thought evolution) ==================== */
+  .reg-open-btn{ gap:7px; }
+  .reg-open-btn .n{ font-size:10px; letter-spacing:0; background:var(--ink); color:var(--white); border-radius:999px; padding:1px 6px; }
+  .reg-open-btn:hover .n{ background:var(--white); color:var(--ink); }
+  .reg-dims{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+  @media (max-width:1150px){ .reg-dims{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (max-width:720px){ .reg-dims{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .reg-dim{ all:unset; cursor:pointer; box-sizing:border-box; display:flex; flex-direction:column; gap:4px; padding:12px 12px 11px; border:1px solid var(--line); border-radius:12px; background:var(--white); }
+  .reg-dim:hover{ border-color:var(--ink-faint); }
+  .reg-dim.on{ border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .reg-dim:focus-visible{ outline:2px solid #2c20d0; outline-offset:2px; }
+  .reg-dim b{ font-size:12.5px; }
+  .reg-dim .q{ font-size:10.5px; color:var(--ink-soft); line-height:1.35; }
+  .reg-dim .n{ font-size:10.5px; color:var(--ink-faint); margin-top:auto; padding-top:4px; }
+  table.reg-table{ min-width:900px; table-layout:fixed; }
+  table.reg-table td{ padding:11px 10px; vertical-align:top; }
+  table.reg-table tbody tr[data-regid]{ cursor:pointer; }
+  table.reg-table tbody tr[data-regid]:hover td{ background:var(--line-soft); }
+  .reg-id{ font-size:10.5px; font-weight:700; letter-spacing:.04em; color:var(--ink-soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .reg-title{ font-size:12.5px; font-weight:700; line-height:1.35; }
+  .reg-sub{ font-size:11px; color:var(--ink-soft); line-height:1.4; margin-top:3px; }
+  .reg-faint{ font-size:11px; color:var(--ink-faint); line-height:1.4; }
+  .reg-has{ display:inline-block; margin-top:6px; font-size:9.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); border-bottom:1px solid var(--ink-faint); }
+  .reg-dimtags{ display:flex; flex-wrap:wrap; gap:4px; }
+  .dim-tag{ display:inline-flex; align-items:center; height:20px; padding:0 8px; border-radius:999px; font-size:10.5px; white-space:nowrap; background:var(--line); color:var(--ink); }
+  .dim-tag.sec{ background:var(--white); color:var(--ink-soft); box-shadow:inset 0 0 0 1px var(--line); }
+  .reg-status{ display:inline-flex; align-items:center; height:20px; padding:0 9px; border-radius:999px; font-size:10.5px; white-space:nowrap; color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+  .reg-status.s-draft{ box-shadow:inset 0 0 0 1px var(--ink); }
+  .reg-status.s-parked{ color:var(--ink-soft); font-style:italic; }
+  .reg-status.s-signed{ background:#2c20d0; color:#fff; box-shadow:none; font-weight:700; }
+  .reg-status.s-filmed{ background:#00b209; color:#fff; box-shadow:none; font-weight:700; }
+  .reg-status.s-published{ background:var(--ink); color:#fff; box-shadow:none; font-weight:700; }
+  .reg-status.s-existing, .reg-status.s-short{ background:var(--line-soft); }
+  .reg-sign{ all:unset; cursor:pointer; box-sizing:border-box; display:inline-flex; align-items:center; height:24px; padding:0 11px; border-radius:999px; border:1px solid var(--ink); font-size:10px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; }
+  .reg-sign:hover{ background:var(--ink); color:var(--white); }
+  .reg-sign:focus-visible, .reg-link:focus-visible, .reg-xl:focus-visible{ outline:2px solid #2c20d0; outline-offset:2px; }
+  .reg-link{ all:unset; cursor:pointer; font-size:11px; color:var(--ink); text-decoration:underline; text-underline-offset:2px; line-height:1.4; }
+  .reg-link:hover{ color:var(--ink-soft); }
+  .reg-links{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .reg-xl{ all:unset; cursor:pointer; box-sizing:border-box; display:inline-flex; align-items:center; height:18px; padding:0 7px; border-radius:999px; font-size:10.5px; color:var(--ink-soft); box-shadow:inset 0 0 0 1px var(--line); }
+  .reg-xl:hover{ color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .reg-xl.missing{ color:var(--ink-faint); cursor:default; text-decoration:line-through; }
+
+  /* scripts */
+  .reg-script-card{ padding:20px 22px 18px; margin-bottom:14px; }
+  .reg-script-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+  .reg-script-head h2{ font-size:15px; font-weight:700; margin:3px 0 6px; }
+  .reg-script-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .reg-script-actions{ display:flex; gap:8px; align-items:center; }
+  .reg-script{ font-size:14.5px; line-height:1.65; max-width:660px; }
+  .reg-script p{ margin:0 0 12px; }
+  .reg-script-foot{ margin-top:12px; padding-top:10px; border-top:1px solid var(--line); font-size:11px; color:var(--ink-soft); }
+
+  /* evolution */
+  .reg-card{ padding:18px 18px 16px; margin-bottom:14px; }
+  .reg-card h2{ font-size:14.5px; font-weight:700; margin:0 0 3px; }
+  .reg-timeline{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; margin-top:14px; }
+  @media (max-width:980px){ .reg-timeline{ grid-template-columns:1fr; } }
+  .reg-period{ background:var(--line-soft); border-radius:10px; padding:10px 9px; display:flex; flex-direction:column; gap:2px; position:relative; }
+  .reg-period.now{ background:var(--white); box-shadow:inset 0 0 0 1px var(--ink); }
+  .reg-when{ font-size:10.5px; color:var(--ink-soft); }
+  .reg-focus{ font-size:13px; font-weight:700; margin-bottom:6px; }
+  .reg-pitem{ all:unset; cursor:pointer; display:block; font-size:11.5px; line-height:1.35; padding:4px 5px; border-radius:6px; }
+  .reg-pitem:hover{ background:var(--line); }
+  .reg-period.now .reg-pitem:hover{ background:var(--line-soft); }
+  .reg-log{ display:flex; flex-direction:column; }
+  .reg-log-row{ display:flex; gap:10px; align-items:flex-start; padding:8px 3px; border-bottom:1px solid var(--line-soft); font-size:12.5px; line-height:1.45; }
+  .reg-log-row .when{ flex:none; width:52px; font-size:10.5px; color:var(--ink-faint); padding-top:2px; }
+  .reg-log-row .what{ flex:1; min-width:0; overflow-wrap:anywhere; }
+  .reg-log-row .del{ all:unset; cursor:pointer; color:var(--ink-faint); font-size:12px; opacity:0; padding:0 4px; }
+  .reg-log-row:hover .del{ opacity:1; }
+  .reg-log-row .del:hover{ color:var(--red); }
+  .ritual-add select{ border:1px solid var(--line); background:var(--white); border-radius:4px; padding:7px 9px; font-family:inherit; font-size:12px; color:var(--ink); max-width:190px; }
+  .reg-read .txt a{ color:var(--ink); text-underline-offset:2px; }
+  .reg-read .txt small{ display:block; color:var(--ink-faint); font-size:10.5px; margin-top:2px; }
+  .reg-note{ font-size:11.5px; color:var(--ink-soft); line-height:1.5; margin:0 0 12px; }
+
+  /* the concept dialog */
+  .modal-box.reg-modal{ max-width:780px; }
+  .reg-modal-head{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:-4px 0 12px; }
+  .reg-modal-head h2{ margin:0; }
+  .modal-box textarea.reg-small{ min-height:62px; }
+  .modal-box textarea.reg-scriptbox{ min-height:300px; font-size:14.5px; line-height:1.65; }
+  .reg-versions{ margin-top:8px; font-size:11.5px; color:var(--ink-soft); }
+  .reg-versions summary{ cursor:pointer; }
+  .reg-version{ display:flex; gap:10px; align-items:baseline; padding:6px 0; border-bottom:1px solid var(--line-soft); }
+  .reg-version span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .reg-linkedbar{ font-size:12px; background:var(--line-soft); border-radius:8px; padding:9px 12px; margin:0 0 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .modal-box .actions .reg-left{ margin-right:auto; display:flex; gap:4px; }
+  .task .meta .reg-chip{ font-weight:700; }
+  table.reg-table tr.flash td{ animation:regflash 2.4s ease; }
+  /* ==================== Going live: month, platforms & formats, unscheduled, split ==================== */
+  .pub-controls .view-toggle button{ padding:5px 13px; font-size:12px; }
+  .pub-post.nodate{ --st:var(--line); }
+  .pub-foot .pub-split{ all:unset; cursor:pointer; font-size:9.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); padding:2px 7px; border-radius:999px; box-shadow:inset 0 0 0 1px var(--line); white-space:nowrap; }
+  .pub-foot .pub-split:hover{ color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .pub-foot .pub-split:focus-visible{ outline:2px solid #2c20d0; outline-offset:1px; }
+  .pub-tray .pub-carry-head .reg-link{ margin-left:auto; }
+  .pub-month{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; }
+  .pub-mhead{ font-size:10.5px; color:var(--ink-faint); padding:0 4px 2px; }
+  .pub-mday{ min-height:104px; background:var(--line-soft); border-radius:9px; padding:6px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .pub-mday.out{ opacity:.4; }
+  .pub-mday.past:not(.today){ opacity:.7; }
+  .pub-mday.out.past{ opacity:.35; }
+  .pub-mday.today{ background:var(--white); box-shadow:inset 0 0 0 1px var(--ink); }
+  .pub-mday.over{ background:var(--white); box-shadow:inset 0 0 0 1.5px var(--publish); }
+  .pub-mnum{ font-size:11px; font-weight:700; padding:0 2px; }
+  .pub-post.mini{ padding:5px 6px; border-radius:6px; border-left-width:3px; }
+  .pub-post.mini .pub-title{ font-size:10.5px; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .pub-mini-plat{ display:flex; flex-wrap:wrap; gap:2px; margin-top:3px; }
+  .pub-mini-plat span{ font-size:8.5px; line-height:1; padding:2px 4px; border-radius:999px; background:var(--line); color:var(--ink-soft); }
+  .pub-mini-plat span.on{ background:var(--ink); color:var(--white); }
+  @media (max-width:900px){ .pub-month{ grid-template-columns:1fr; } .pub-mhead{ display:none; } .pub-mday.out{ display:none; } .pub-mday{ min-height:0; } }
+  .mix-sums{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:18px; margin-bottom:18px; }
+  @media (max-width:900px){ .mix-sums{ grid-template-columns:1fr; } }
+  table.mix-table{ width:100%; border-collapse:collapse; font-size:12px; }
+  table.mix-table th{ text-align:right; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; padding:4px 6px; border-bottom:1px solid var(--line); }
+  table.mix-table th:first-child{ text-align:left; }
+  table.mix-table td{ padding:6px; border-bottom:1px solid var(--line-soft); text-align:right; font-variant-numeric:tabular-nums; }
+  table.mix-table td:first-child{ text-align:left; }
+  table.mix-table tr.faint td, table.mix-table td.faint{ color:var(--ink-faint); }
+  table.mix-table td.miss{ color:var(--red); font-weight:700; }
+  .mix-key{ text-transform:none; letter-spacing:0; margin-left:10px; color:var(--ink-soft); }
+  .mix-key i{ display:inline-block; width:8px; height:8px; border-radius:2px; margin:0 3px 0 8px; vertical-align:0; }
+  .mix-key i.live, .mix-item.live{ --mc:var(--ink); }
+  .mix-key i.planned, .mix-item.planned{ --mc:#2c20d0; }
+  .mix-key i.missed, .mix-item.missed{ --mc:var(--publish); }
+  .mix-key i{ background:var(--mc); }
+  table.mix-grid{ width:100%; border-collapse:separate; border-spacing:4px; min-width:760px; table-layout:fixed; }
+  table.mix-grid th{ font-size:10.5px; color:var(--ink-soft); font-weight:400; text-align:left; padding:0 4px 2px; }
+  table.mix-grid th.today{ color:var(--ink); font-weight:700; }
+  table.mix-grid th.mix-rowhead{ width:112px; font-size:12px; color:var(--ink); font-weight:700; vertical-align:top; padding-top:6px; }
+  table.mix-grid th.mix-rowhead span{ font-weight:400; color:var(--ink-faint); margin-left:6px; font-size:10.5px; }
+  table.mix-grid th.mix-rowhead.faint{ color:var(--ink-faint); }
+  table.mix-grid td{ background:var(--line-soft); border-radius:8px; padding:4px; vertical-align:top; height:38px; }
+  table.mix-grid td.today{ background:var(--white); box-shadow:inset 0 0 0 1px var(--ink); }
+  .mix-item{ all:unset; cursor:pointer; box-sizing:border-box; display:block; width:100%; font-size:10.5px; line-height:1.3; padding:4px 6px; margin-bottom:3px; border-radius:6px; background:var(--white); box-shadow:inset 3px 0 0 var(--mc); overflow-wrap:anywhere; }
+  .mix-item.live{ color:var(--ink-soft); }
+  .mix-item:hover{ box-shadow:inset 3px 0 0 var(--mc), inset 0 0 0 1px var(--ink-faint); }
+  .mix-item:focus-visible{ outline:2px solid #2c20d0; outline-offset:1px; }
+  @keyframes regflash{ 0%,45%{ background:#eef0ff; } 100%{ background:transparent; } }
+  table.reg-table tr.flash td:first-child{ box-shadow:inset 3px 0 0 #2c20d0; }
 </style>
 </head>
 <body>
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '01.11-q';
-const APP_BUILD = 202611013000; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-d';
+const APP_BUILD = 202612031330; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -1058,6 +1201,24 @@ function videoMilestones(t){
 function videoNextDate(t){
   const open = videoMilestones(t).filter(m=>m.date && !m.done).map(m=>m.date).sort();
   return open[0] || t.due || '';
+}
+/* ---- video names: every series except Talk is called "TH <Series> - Name" ---- */
+const TH_PREFIX_RE = /^\s*TH\s+(?:Taste|Product|Founder|Discovery|Other|Talk)\s*[-–—]\s*/i;
+function thTitle(seriesKey, title){
+  const raw = String(title||'');
+  const name = raw.replace(TH_PREFIX_RE, '').trim();
+  if(!name) return raw;
+  if(seriesKey==='talk') return TH_PREFIX_RE.test(raw) ? name : raw;   // Talk keeps its own names
+  const label = (VIDEO_SERIES.find(([k])=>k===seriesKey)||[])[1] || seriesKey;
+  return `TH ${label} - ${name}`;
+}
+function normalizeVideoTitles(){
+  let changed = false;
+  VIDEO_SERIES.forEach(([k])=>(state.tasks['video-'+k]||[]).forEach(t=>{
+    const n = thTitle(k, t.title); if(n!==t.title){ t.title = n; changed = true; }
+    if(t.splitBase){ const b = thTitle(k, t.splitBase); if(b!==t.splitBase){ t.splitBase = b; changed = true; } }
+  }));
+  return changed;
 }
 function toggleMilestone(taskKey, id, doneKey){
   const t = (state.tasks[taskKey]||[]).find(t=>t.id===id); if(!t) return;
@@ -1178,6 +1339,7 @@ function patchState(){
     if(i.status===undefined) i.status = i.done ? 'done' : 'backlog'; // migrate to Ideas / This week / Done columns
     i.done = (i.status==='done');
   });
+  ensureRegister();
   state.recurring = state.recurring || { daily:[], weekly:[], monthly:[] };
   state.completions = state.completions || {
     daily:{ date: todayStr(), done:{} },
@@ -1489,7 +1651,9 @@ async function save(){
 let pendingRender = false;
 function isTyping(){
   const a = document.activeElement;
-  return a && a!==document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  if(a && a!==document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+  // a dialog with unsaved picks is open: wait, the new data shows once it closes
+  return !!document.querySelector('#edit-modal-overlay, #idea-edit-modal-overlay, #split-overlay, #signoff-overlay, #pc-overlay');
 }
 function softRender(){ if(isTyping()){ pendingRender = true; renderSyncFoot(); } else { pendingRender = false; render(); } }
 document.addEventListener('focusout', ()=>{ setTimeout(()=>{ if(pendingRender && !isTyping()){ pendingRender = false; render(); } }, 120); });
@@ -2281,9 +2445,10 @@ function moveToBoard(srcK, id, dstK){
 function delTask(taskKey,id){ state.tasks[taskKey]=state.tasks[taskKey].filter(t=>t.id!==id); save(); render(); }
 function updateTask(taskKey,id,data){
   const t=state.tasks[taskKey].find(t=>t.id===id); if(!t) return;
+  if(data.title!==t.title) delete t.splitBase;
   t.title=data.title; t.notes=data.notes||''; t.due=data.due||''; t.priority=data.priority||'med';
   t.assignee = data.assignee||'';
-  if(taskKey.startsWith('video-')){ t.filmDue = data.filmDue||''; t.editDue = data.editDue||''; t.platforms = data.platforms||[]; delete t.platform; t.projects = data.projects||[];
+  if(taskKey.startsWith('video-')){ t.filmDue = data.filmDue||''; t.editDue = data.editDue||''; t.platforms = data.platforms||[]; delete t.platform; t.projects = data.projects||[]; if(Array.isArray(data.formats)){ t.formats = data.formats; delete t.format; }
     if(data.posted){ const m = {}; data.posted.forEach(x=>{ if(x.on && t.platforms.includes(x.p)) m[x.p] = x.date || todayStr(); }); t.postedOn = m; } }
   if(data.status) t.status=data.status;
   // moved to another board (another tab, or another video series)
@@ -2302,8 +2467,9 @@ function goToTask(k, id){
   else {
     const m = TASKKEY_META[k]; if(!m) return;
     view = { stream:m.stream, subarea:m.subarea };
-    if(m.series) videoSeries = m.series;
+    if(m.series){ videoSeries = m.series; tastePane = 'board'; }
   }
+  regEdit = null; signoffFor = null;
   render();
   const find = ()=> document.querySelector(`[data-dragtask="${k}:${id}"]`) || ((document.querySelector(`[data-deltask="${k}:${id}"]`)||{}).closest ? document.querySelector(`[data-deltask="${k}:${id}"]`).closest('tr') : null);
   let el = find();
@@ -2599,49 +2765,162 @@ function pubSteps(t){
   return videoMilestones(t).filter(m=>m.doneKey && m.date)
     .map(m=>`<span class="pub-step step-${m.label.toLowerCase()} ${m.done?'done':''}" title="${m.label} ${m.done?'done':'not done yet'} · ${fmtDate(m.date)}"></span>`).join('');
 }
-function pubPost(e, withDate){
-  const st = pubState(e);
-  // what you picked in the Edit dialog, shown in full on every card the same way
+function pubPost(e, withDate, mini){
+  const st = e.date ? pubState(e) : { cls:'nodate', label:((COLS.find(([v])=>v===colOf(e.t.status))||[,''])[1]) + ' · no date' };
   const fm = taskFormats(e.t), pl = taskPlatforms(e.t);
+  const fmTags = fm.map(f=>`<span class="pub-tag fmt">${escapeHtml(f)}</span>`).join('');
+  if(mini){
+    return `<div class="pub-post mini ${st.cls}" draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="${escapeHtml(e.series+' · '+e.t.title+' · '+st.label)}">
+      <div class="pub-title">${escapeHtml(e.t.title)}</div>
+      ${pl.length?`<div class="pub-mini-plat">${pl.map(p=>`<span class="${postedOn(e.t)[p]?'on':''}">${escapeHtml(p)}</span>`).join('')}</div>`:''}
+    </div>`;
+  }
   const tags = platTags(e.k, e.t);
+  const canSplit = pl.length>1 && st.cls!=='live';
   return `<div class="pub-post ${st.cls}" draggable="true" data-pubpost="${e.k}:${e.t.id}" onclick="startEditTask('${e.k}','${e.t.id}')" title="Click to edit · drag to another day to reschedule">
-    <div class="pub-series">${withDate?`<b>${fmtDate(e.date)}</b> · `:''}${escapeHtml(e.series)}</div>
+    <div class="pub-series">${withDate&&e.date?`<b>${fmtDate(e.date)}</b> · `:''}${escapeHtml(e.series)}</div>
     <div class="pub-title">${escapeHtml(e.t.title)}</div>
-    ${tags?`<div class="pub-tags">${tags}</div>`:''}
-    <div class="pub-foot"><span class="pub-state">${st.label}</span></div>
+    ${fmTags||tags?`<div class="pub-tags">${fmTags}${tags}</div>`:''}
+    <div class="pub-foot"><span class="pub-state">${st.label}</span>${canSplit?`<button type="button" class="pub-split" onclick="openSplit('${e.k}','${e.t.id}',event)" ondragstart="event.stopPropagation()" title="Split this post by platform, so part of it can go out on another day">Split</button>`:''}</div>
   </div>`;
 }
+
+/* ---- Going live: week, month, and a platform / format view ---- */
+let pubMonthOffset = 0;
+let pubMixOn = (()=>{ try{ return localStorage.getItem('leguideline-pub-mixon')==='1'; }catch(e){ return false; } })();
+let pubTrayOpen = false;
+if(!['week','month'].includes(pubView)) pubView = 'week';
+function togglePubMix(){ pubMixOn = !pubMixOn; try{ localStorage.setItem('leguideline-pub-mixon', pubMixOn?'1':'0'); }catch(e){} render(); }
+function pubIsMonth(){ return pubView==='month'; }
+function shiftPub(n){
+  if(pubIsMonth()) pubMonthOffset = n===0 ? 0 : pubMonthOffset + n;
+  else pubWeekOffset = n===0 ? 0 : pubWeekOffset + n;
+  render();
+}
+function monthStartIso(off){ const d = noon(); d.setDate(1); d.setMonth(d.getMonth()+off); return ymd(d); }
+function monthEndIso(ms){ const d = new Date(ms+'T12:00:00'); d.setMonth(d.getMonth()+1); d.setDate(0); return ymd(d); }
+function pubRange(){
+  if(pubIsMonth()){
+    const s = monthStartIso(pubMonthOffset), e = monthEndIso(s);
+    const nm = new Date(s+'T12:00:00').toLocaleDateString(undefined,{ month:'long', year: s.slice(0,4)===todayStr().slice(0,4) ? undefined : 'numeric' });
+    return { s, e, kind:'month', name: pubMonthOffset===0 ? 'This month · '+nm : nm, unit:'month' };
+  }
+  const s = isoAdd(isoWeekStart(new Date()), pubWeekOffset*7), e = isoAdd(s, 6);
+  const name = pubWeekOffset===0 ? 'This week' : pubWeekOffset===1 ? 'Next week' : pubWeekOffset===-1 ? 'Last week' : `${fmtDate(s)} – ${fmtDate(e)}`;
+  return { s, e, kind:'week', name, unit:'week' };
+}
+// how each platform of a post stands: out, still to come, or missed
+function platStatus(e, p){
+  const pm = postedOn(e.t);
+  if(pm[p]) return 'live';
+  if(e.t.status==='done' && e.date < todayStr() && !Object.keys(pm).length) return 'live';
+  return e.date < todayStr() ? 'missed' : 'planned';
+}
+function postStatus(e){ const c = pubState(e).cls; return c==='live' ? 'live' : c==='missed' ? 'missed' : 'planned'; }
+
+function pubWeekGrid(r, items){
+  const t0 = todayStr();
+  return `<div class="pub-week">${[0,1,2,3,4,5,6].map(i=>{
+    const d = isoAdd(r.s, i);
+    const dt = new Date(d+'T00:00:00');
+    const posts = items.filter(e=>e.date===d);
+    return `<div class="pub-day ${d===t0?'today':''} ${d<t0?'past':''}" data-pubday="${d}">
+      <div class="pub-day-head"><span>${dt.toLocaleDateString(undefined,{weekday:'short'})}</span><b>${dt.getDate()}</b></div>
+      ${posts.length ? posts.map(e=>pubPost(e)).join('') : `<div class="pub-empty">${d<t0?'':'Nothing going live'}</div>`}
+    </div>`;
+  }).join('')}</div>`;
+}
+function pubMonthGrid(r, all){
+  const t0 = todayStr();
+  let d = isoWeekStart(new Date(r.s+'T12:00:00'));
+  const cells = [];
+  while(d <= r.e || cells.length % 7){ cells.push(d); d = isoAdd(d, 1); }
+  const heads = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="pub-mhead">${x}</div>`).join('');
+  return `<div class="pub-month">${heads}${cells.map(c=>{
+    const inM = c>=r.s && c<=r.e;
+    const posts = all.filter(e=>e.date===c);
+    return `<div class="pub-mday ${inM?'':'out'} ${c===t0?'today':''} ${c<t0?'past':''}" data-pubday="${c}">
+      <div class="pub-mnum">${new Date(c+'T12:00:00').getDate()}</div>
+      ${posts.map(e=>pubPost(e, false, true)).join('')}
+    </div>`;
+  }).join('')}</div>`;
+}
+// videos with no publish date yet: drag one onto a day to schedule it
+function pubTray(){
+  const list = [];
+  VIDEO_SERIES.forEach(([key,label])=>(state.tasks['video-'+key]||[]).forEach(t=>{ if(!t.due && t.status!=='done') list.push({ k:'video-'+key, t, date:'', series:label }); }));
+  if(!list.length) return '';
+  list.sort((a,b)=>(colOf(a.t.status)==='thisweek'?0:1)-(colOf(b.t.status)==='thisweek'?0:1) || (PRIO_ORDER[a.t.priority]??1)-(PRIO_ORDER[b.t.priority]??1) || (a.t.rank||0)-(b.t.rank||0));
+  const shown = pubTrayOpen ? list : list.slice(0, 8);
+  return `<div class="pub-carry pub-tray">
+    <div class="pub-carry-head"><b>Not scheduled yet · ${list.length}</b><span>Drag one onto a day to give it a publish date. This week’s videos and high priority come first.</span>
+      ${list.length>8?`<button class="reg-link" onclick="pubTrayOpen=!pubTrayOpen; render();">${pubTrayOpen?'Show fewer':'Show all '+list.length}</button>`:''}</div>
+    <div class="pub-carry-list">${shown.map(e=>pubPost(e)).join('')}</div>
+  </div>`;
+}
+function pubMixView(r, all){
+  const items = all.filter(e=>e.date>=r.s && e.date<=r.e);
+  const t0 = todayStr();
+  const used = new Set(); items.forEach(e=>taskPlatforms(e.t).forEach(p=>used.add(p)));
+  const plats = chipList('platform').filter(p=>used.has(p)).concat([...used].filter(p=>!chipList('platform').includes(p)));
+  // columns: days for a week, weeks for a month
+  let cols;
+  if(r.kind==='week') cols = [0,1,2,3,4,5,6].map(i=>{ const d = isoAdd(r.s,i); const dt = new Date(d+'T12:00:00'); return { s:d, e:d, label:`${dt.toLocaleDateString(undefined,{weekday:'short'})} ${dt.getDate()}`, today: d===t0 }; });
+  else { cols = []; let w = isoWeekStart(new Date(r.s+'T12:00:00')); while(w <= r.e){ const s = w<r.s?r.s:w, e = isoAdd(w,6)>r.e?r.e:isoAdd(w,6); cols.push({ s, e, label:`${fmtDate(s)} – ${fmtDate(e)}`, today: t0>=s && t0<=e }); w = isoAdd(w,7); } }
+  const cell = (rows)=> rows.length ? rows.map(({e,st})=>`<button class="mix-item ${st}" onclick="startEditTask('${e.k}','${e.t.id}')" title="${escapeHtml(e.series+' · '+fmtDate(e.date))}">${r.kind==='month'?`<b>${fmtDate(e.date)}</b> `:''}${escapeHtml(e.t.title)}</button>`).join('') : '';
+  const gridRows = plats.map(p=>{
+    const its = items.filter(e=>taskPlatforms(e.t).includes(p));
+    return `<tr><th class="mix-rowhead">${escapeHtml(p)}<span>${its.length}</span></th>${cols.map(c=>`<td class="${c.today?'today':''}">${cell(its.filter(e=>e.date>=c.s && e.date<=c.e).map(e=>({e, st:platStatus(e,p)})))}</td>`).join('')}</tr>`;
+  });
+  const noPlat = items.filter(e=>!taskPlatforms(e.t).length);
+  if(noPlat.length) gridRows.push(`<tr><th class="mix-rowhead faint">No platform<span>${noPlat.length}</span></th>${cols.map(c=>`<td class="${c.today?'today':''}">${cell(noPlat.filter(e=>e.date>=c.s && e.date<=c.e).map(e=>({e, st:postStatus(e)})))}</td>`).join('')}</tr>`);
+  const grid = items.length ? `<div class="table-scroll"><table class="mix-grid"><thead><tr><th></th>${cols.map(c=>`<th class="${c.today?'today':''}">${c.label}</th>`).join('')}</tr></thead><tbody>${gridRows.join('')}</tbody></table></div>`
+    : `<div class="empty-block">Nothing has a publish date in this ${r.unit}.</div>`;
+  // counts: per platform (each platform of each post), per format and per series (each post)
+  const tally = (rows)=>{ const o = { total:0, live:0, planned:0, missed:0 }; rows.forEach(st=>{ o.total++; o[st]++; }); return o; };
+  const table = (title, groups)=>`<div class="mix-sum"><div class="proj-sec-head">${title}</div><table class="mix-table"><thead><tr><th></th><th>Total</th><th>Live</th><th>Planned</th><th>Missed</th></tr></thead><tbody>${
+    groups.length ? groups.map(([name, rows, faint])=>{ const o = tally(rows); return `<tr class="${faint?'faint':''}"><td>${escapeHtml(name)}</td><td><b>${o.total}</b></td><td>${o.live||''}</td><td>${o.planned||''}</td><td class="${o.missed?'miss':''}">${o.missed||''}</td></tr>`; }).join('')
+    : `<tr><td colspan="5" class="faint">Nothing yet</td></tr>`}</tbody></table></div>`;
+  const byPlat = plats.map(p=>[p, items.filter(e=>taskPlatforms(e.t).includes(p)).map(e=>platStatus(e,p))]);
+  if(noPlat.length) byPlat.push(['No platform', noPlat.map(postStatus), true]);
+  const fUsed = new Set(); items.forEach(e=>taskFormats(e.t).forEach(f=>fUsed.add(f)));
+  const fmts = formatList().filter(f=>fUsed.has(f)).concat([...fUsed].filter(f=>!formatList().includes(f)));
+  const byFmt = fmts.map(f=>[f, items.filter(e=>taskFormats(e.t).includes(f)).map(postStatus)]);
+  const noFmt = items.filter(e=>!taskFormats(e.t).length);
+  if(noFmt.length) byFmt.push(['No format set', noFmt.map(postStatus), true]);
+  const bySeries = VIDEO_SERIES.map(([k,l])=>[l, items.filter(e=>e.k==='video-'+k).map(postStatus)]).filter(([,rows])=>rows.length);
+  return `
+    <div class="mix-sums">${table('By platform', byPlat)}${table('By format', byFmt)}${table('By series', bySeries)}</div>
+    ${noFmt.length?`<p class="reg-faint" style="margin:-4px 0 12px;">${noFmt.length} post${noFmt.length===1?' has':'s have'} no format yet. Pick formats in a video’s Edit dialog to see the format mix.</p>`:''}
+    <div class="proj-sec-head" style="margin:4px 0 8px;">Platforms ${r.kind==='week'?'by day':'by week'} <span class="mix-key"><i class="live"></i>live <i class="planned"></i>planned <i class="missed"></i>missed</span></div>
+    ${grid}`;
+}
+
 function publishPlanCard(){
   const all = publishItems();
   const t0 = todayStr();
-  const ws = isoAdd(isoWeekStart(new Date()), pubWeekOffset*7);
-  const we = isoAdd(ws, 6);
-  const weekItems = all.filter(e=>e.date>=ws && e.date<=we);
-  const atRisk = weekItems.filter(e=>['missed','pending'].includes(pubState(e).cls)).length;
-  const emptyDays = [0,1,2,3,4,5,6].filter(i=>{ const d=isoAdd(ws,i); return d>=t0 && !weekItems.some(e=>e.date===d); }).length;
-  const weekName = pubWeekOffset===0 ? 'This week' : pubWeekOffset===1 ? 'Next week' : pubWeekOffset===-1 ? 'Last week' : `${fmtDate(ws)} – ${fmtDate(we)}`;
-  const summary = weekItems.length
-    ? `${weekItems.length} post${weekItems.length===1?'':'s'} going live${atRisk?` · <b class="risk">${atRisk} not ready</b>`:''}${emptyDays?` · ${emptyDays} empty day${emptyDays===1?'':'s'} left`:''}`
-    : 'Nothing scheduled to go live yet';
-
-  const week = `<div class="pub-week">${[0,1,2,3,4,5,6].map(i=>{
-      const d = isoAdd(ws, i);
-      const dt = new Date(d+'T00:00:00');
-      const posts = weekItems.filter(e=>e.date===d);
-      return `<div class="pub-day ${d===t0?'today':''} ${d<t0?'past':''}" data-pubday="${d}">
-        <div class="pub-day-head"><span>${dt.toLocaleDateString(undefined,{weekday:'short'})}</span><b>${dt.getDate()}</b></div>
-        ${posts.length ? posts.map(e=>pubPost(e)).join('') : `<div class="pub-empty">${d<t0?'':'Nothing going live'}</div>`}
-      </div>`;
-    }).join('')}</div>`;
-
-  // missed posts from before the week on screen, so nothing falls off the plan
-  const carried = all.filter(e=>e.date < ws && e.date < t0 && pubState(e).cls==='missed');
-  const missedBox = carried.length ? `
-    <div class="pub-carry">
-      <div class="pub-carry-head"><b>Missed from earlier weeks · ${carried.length}</b><span>Drag one onto a day above to reschedule it, open it to mark it Done, or tap a platform once it’s out there.</span></div>
-      <div class="pub-carry-list">${carried.map(e=>pubPost(e, true)).join('')}</div>
-    </div>` : '';
-
+  const r = pubRange();
+  const items = all.filter(e=>e.date>=r.s && e.date<=r.e);
+  const atRisk = items.filter(e=>['missed','pending'].includes(pubState(e).cls)).length;
+  const days = Math.round((new Date(r.e+'T12:00:00') - new Date(r.s+'T12:00:00'))/86400000)+1;
+  const emptyDays = [...Array(days).keys()].filter(i=>{ const d = isoAdd(r.s,i); return d>=t0 && !items.some(e=>e.date===d); }).length;
+  const summary = items.length
+    ? `${items.length} post${items.length===1?'':'s'} going live${atRisk?` · <b class="risk">${atRisk} not ready</b>`:''}${emptyDays?` · ${emptyDays} empty day${emptyDays===1?'':'s'} left`:''}`
+    : `Nothing scheduled to go live this ${r.unit} yet`;
+  let body;
+  if(pubMixOn) body = pubMixView(r, all);
+  else if(pubView==='month') body = pubMonthGrid(r, all) + pubTray();
+  else {
+    // missed posts from before the week on screen, so nothing falls off the plan
+    const carried = all.filter(e=>e.date < r.s && e.date < t0 && pubState(e).cls==='missed');
+    const missedBox = carried.length ? `
+      <div class="pub-carry">
+        <div class="pub-carry-head"><b>Missed from earlier weeks · ${carried.length}</b><span>Drag one onto a day above to reschedule it, open it to mark it Done, tap a platform once it’s out there, or split it by platform.</span></div>
+        <div class="pub-carry-list">${carried.map(e=>pubPost(e, true)).join('')}</div>
+      </div>` : '';
+    body = pubWeekGrid(r, items) + missedBox + pubTray();
+  }
+  const views = [['week','Week'],['month','Month']];
   return `
   <div class="card pub-card">
     <div class="pub-head">
@@ -2650,17 +2929,85 @@ function publishPlanCard(){
         <div class="pub-sub">${summary}</div>
       </div>
       <div class="pub-controls">
+        <div class="view-toggle" role="tablist" aria-label="Going live view">${views.map(([v,l])=>`<button class="${pubView===v?'on':''}" role="tab" aria-selected="${pubView===v}" onclick="setPubView('${v}')">${l}</button>`).join('')}</div>
+        <div class="view-toggle"><button class="${pubMixOn?'on':''}" aria-pressed="${pubMixOn}" onclick="togglePubMix()" title="See this ${r.unit} by platform, format and series">${icon('<path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>')}Platforms & formats</button></div>
         <div class="pub-nav">
-          <button onclick="shiftPubWeek(-1)" aria-label="Previous week">‹</button>
-          <button class="pub-now" onclick="shiftPubWeek(0)">${weekName}</button>
-          <button onclick="shiftPubWeek(1)" aria-label="Next week">›</button>
+          <button onclick="shiftPub(-1)" aria-label="Previous ${r.unit}">‹</button>
+          <button class="pub-now" onclick="shiftPub(0)">${escapeHtml(r.name)}</button>
+          <button onclick="shiftPub(1)" aria-label="Next ${r.unit}">›</button>
         </div>
       </div>
     </div>
-    ${week}
-    ${missedBox}
+    ${body}
   </div>`;
 }
+
+/* ---- split a post by platform: the platforms you pick move to a new card (and a new video on its board) ---- */
+let splitFor = null; // { k, id, move:[platforms], date }
+function openSplit(k, id, ev){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const t = findTask(k, id); if(!t) return;
+  const pl = taskPlatforms(t), pm = postedOn(t);
+  const posted = pl.filter(p=>pm[p]);
+  splitFor = { k, id, move: posted.length ? pl.filter(p=>!pm[p]) : pl.slice(1), date: t.due && t.due>=todayStr() ? t.due : todayStr() };
+  render();
+}
+function closeSplit(){ splitFor = null; render(); }
+function toggleSplitPlat(p, el){
+  const i = splitFor.move.indexOf(p);
+  if(i>=0) splitFor.move.splice(i,1); else splitFor.move.push(p);
+  el.classList.toggle('on', i<0);
+  const t = findTask(splitFor.k, splitFor.id);
+  const keep = taskPlatforms(t).filter(x=>!splitFor.move.includes(x));
+  const k1 = document.getElementById('split-keep'); if(k1) k1.textContent = keep.join(', ') || 'nothing';
+  const k2 = document.getElementById('split-move'); if(k2) k2.textContent = splitFor.move.join(', ') || 'nothing';
+}
+function confirmSplit(){
+  const s = splitFor; const t = s && findTask(s.k, s.id); if(!t) return;
+  const pl = taskPlatforms(t);
+  const move = pl.filter(p=>s.move.includes(p)), keep = pl.filter(p=>!s.move.includes(p));
+  if(!move.length || !keep.length){ alert('Leave at least one platform on each card.'); return; }
+  const before = clone(state);
+  const pm = postedOn(t);
+  const base = t.splitBase || t.title;
+  const pick = list=>Object.fromEntries(list.filter(p=>pm[p]).map(p=>[p, pm[p]]));
+  const n = clone(t);
+  n.id = uid(); n.platforms = move; n.postedOn = pick(move); n.splitBase = base; n.title = base + ' · ' + move.join(', ');
+  n.due = s.date || t.due || '';
+  const allOutN = move.every(p=>pm[p]);
+  n.status = allOutN ? t.status : (t.status==='done' ? 'thisweek' : t.status);
+  n.linkSeen = { done: n.status==='done', out: allOutN };
+  n.rank = (typeof t.rank==='number' ? t.rank : 0) + 0.5;
+  delete n.platform;
+  t.platforms = keep; t.postedOn = pick(keep); t.splitBase = base; t.title = base + ' · ' + keep.join(', '); delete t.platform;
+  state.tasks[s.k].push(n);
+  splitFor = null; save(); render();
+  toastUndo(`Split: ${keep.join(', ')} stays · ${move.join(', ')} on ${n.due ? fmtDate(n.due) : 'no date'}`, before);
+}
+function renderSplitModal(){
+  if(!splitFor) return '';
+  const t = findTask(splitFor.k, splitFor.id); if(!t){ splitFor = null; return ''; }
+  const pl = taskPlatforms(t), pm = postedOn(t);
+  const keep = pl.filter(p=>!splitFor.move.includes(p));
+  return `
+  <div class="modal-overlay" id="split-overlay" onclick="if(event.target===this) closeSplit()">
+    <div class="modal-box" style="max-width:520px;">
+      <h2>Split by platform</h2>
+      <p class="dump-sub">“${escapeHtml(t.title)}”. Pick the platforms that move to a new card. It becomes its own video on the ${escapeHtml((VIDEO_SERIES.find(([k])=>'video-'+k===splitFor.k)||[])[1]||'')} board, with the same dates, people and description.</p>
+      <label>Move to the new card</label>
+      <div class="fmt-chips">${pl.map(p=>`<button type="button" class="fmt-chip ${splitFor.move.includes(p)?'on':''}" onclick="toggleSplitPlat(${escapeHtml(JSON.stringify(p))}, this)">${escapeHtml(p)}${pm[p]?` <small>out ${fmtDate(pm[p])}</small>`:''}</button>`).join('')}</div>
+      <p class="reg-faint" style="margin:10px 0 0;">Stays here: <b id="split-keep">${escapeHtml(keep.join(', ')||'nothing')}</b> · New card: <b id="split-move">${escapeHtml(splitFor.move.join(', ')||'nothing')}</b></p>
+      <label>New card goes live on</label>
+      <input type="date" value="${splitFor.date}" onchange="splitFor.date=this.value">
+      <p class="reg-faint" style="margin:8px 0 0;">You can also drag it to another day afterwards. If everything left on this card is already out, it’s marked Done.</p>
+      <div class="actions">
+        <button class="btn-ghost" onclick="closeSplit()">Cancel</button>
+        <button class="btn-solid" onclick="confirmSplit()">Split</button>
+      </div>
+    </div>
+  </div>`;
+}
+
 let pubDrag = null;
 function bindPublishPlan(){
   document.querySelectorAll('.pub-post[data-pubpost]').forEach(el=>{
@@ -2794,7 +3141,6 @@ function overviewHtml(){
       </div>
       <div class="stream-tagline">What goes live first, then everything with a date from every tab. Weeks run Mon–Sun.</div>
     </div>
-    <div class="board-head"><span></span><button class="add-btn" onclick="openDump('')" title="Turn messy notes into tasks">Brain dump</button></div>
     ${publishPlanCard()}
     ${projectCard()}
     <div class="rituals-grid">
@@ -2847,6 +3193,7 @@ function taskCard(taskKey, t, isVideo, seriesLabel){
         : (t.due?`<span class="due ${overdue?'overdue':''}">${overdue?'overdue · ':''}${fmtDate(t.due)}</span>`:'')}
       ${whoTag(t.assignee)}
       ${seriesLabel?`<span class="series-tag">${seriesLabel}</span>`:''}
+      ${t.registerId?`<button class="ms-chip reg-chip" onclick="openRegisterEntry('${escapeHtml(t.registerId)}')" title="Signed off from the Taste register · open the concept and its script">${escapeHtml(t.registerId)} · register</button>`:''}
       </div>
     </div>
     <div class="row-actions">
@@ -3045,7 +3392,7 @@ function kanbanBoard(taskKey, label, tagline, isVideo, allSeries){
     <div class="board-head">
       ${isVideo?viewToggle():'<span></span>'}
       <div class="board-actions">
-        <button class="add-btn outline dump-btn" onclick="openDump('${taskKey}')" title="Turn messy notes into tasks">Brain dump</button>
+        ${taskKey==='video-taste'?registerButton():''}
         <button class="add-btn" data-addtoggle="${taskKey}">${isVideo?'Add video':'Add task'}</button>
       </div>
     </div>
@@ -3082,13 +3429,684 @@ function videoProdView(){
   const pills = [['all','All'], ...VIDEO_SERIES].map(([k,l])=>{
     const n = k==='all' ? VIDEO_SERIES.reduce((s,[x])=>s+(state.tasks['video-'+x]||[]).filter(t=>t.status!=='done').length,0)
                         : (state.tasks['video-'+k]||[]).filter(t=>t.status!=='done').length;
-    return `<button class="series-pill ${videoSeries===k?'active':''}" onclick="videoSeries='${k}'; render();">${l}${n?` <span class="n">${n}</span>`:''}</button>`;
+    return `<button class="series-pill ${videoSeries===k?'active':''}" onclick="videoSeries='${k}'; tastePane='board'; render();">${l}${n?` <span class="n">${n}</span>`:''}</button>`;
   }).join('');
+  if(videoSeries==='taste' && tastePane==='register') return `<div class="series-pills">${pills}</div>` + registerView();
   const tagline = 'Videos by series. Film, montage and publish dates show up on the Overview. Tap a Film or Montage date to tick it off.';
   const board = videoSeries==='all'
     ? kanbanBoard('video-all', 'Video Prod', tagline, true, true)
     : kanbanBoard('video-'+videoSeries, (VIDEO_SERIES.find(([k])=>k===videoSeries)||[])[1], tagline, true);
   return `<div class="series-pills">${pills}</div>` + board;
+}
+
+/* ================= Video Prod › Taste › Register: concepts, scripts and how the thinking moves ================= */
+const REG_DIMS = [
+  ['Identity','Whose taste is it?'],
+  ['Language',"How can we communicate an experience someone else hasn't had?"],
+  ['Perception','What are we capable of noticing?'],
+  ['Judgement','What are we actually judging?'],
+  ['Desire','What do we want from experiences?'],
+  ['Navigation','How do we find experiences compatible with our own preferences?']
+];
+const REG_PRIMARY = REG_DIMS.map(d=>d[0]).concat(['Cross-graph']);
+const REG_STATUS = ['Draft','Parked','Signed off','Existing','Short version done','Filmed','Published'];
+const REG_SERIES = ["Olga's Theories", 'Building Le Guideline'];
+const REG_PERIODS = [
+  { when:'June – July', focus:'Identity', dims:['Identity'] },
+  { when:'July – August', focus:'Language', dims:['Language'] },
+  { when:'September – October', focus:'Perception', dims:['Perception'] },
+  { when:'November', focus:'Judgement', dims:['Judgement'] },
+  { when:'December', focus:'Evolving capacity', dims:['Perception','Desire','Judgement'], cross:true }
+];
+const REG_RECOVERED = 'Lakoff & Johnson, Metaphors We Live By; Lakoff, Women, Fire, and Dangerous Things; Wittgenstein, Philosophical Investigations; Rosch; Charles Spence, Gastrophysics; Paul Bloom, How Pleasure Works; Pierre Bourdieu, Distinction; Colin Lyas, Aesthetics; Bowker & Star, Sorting Things Out.';
+const REG_BOUNDARY = "Source boundaries: based on the 2 December conversation and earlier project context, not a full Instagram audit. Reading pointers are not claims of having read whole books or checked every edition's pagination. New titles and scripts are working drafts, not final or published.";
+
+const REG_SCRIPT_N02 = `Try describing a restaurant without using the words good, delicious, beautiful, authentic or contemporary.
+
+Gets a little difficult, doesn't it?
+
+Now, if I describe Cabra Cega as the culinary equivalent of a four-handed piano piece — two distinct personalities, one instrument, a shared composition — you might already start constructing a picture of the experience.
+
+And I haven't even mentioned the food.
+
+In cognitive psychology, Dedre Gentner's structure-mapping theory makes a rather interesting distinction. When we draw an analogy, we are not necessarily comparing the properties of things, but the relationships between them.
+
+There is very little resemblance between a kitchen and a piano. Yet the interplay between two individuals, the balance between individual expression and collective creation, might be remarkably similar.
+
+And this makes me wonder about the nature of our own taste.
+
+Perhaps what I appreciate in a restaurant, a piece of music or a work of architecture is not always as different as it seems.
+
+Perhaps I'm drawn to certain underlying structures, and I keep discovering them in entirely different forms.`;
+const REG_SCRIPT_N04 = `I could describe a hotel to you.
+
+A garden, a fireplace, beautiful interiors, a restaurant.
+
+Or I could tell you about spending an entire rainy afternoon there, drinking coffee, working on my laptop while the people at the next table were playing cards.
+
+And somehow feeling strangely at home in someone else's century.
+
+But how much of that experience actually belongs to the hotel?
+
+The American philosopher John Dewey, in his book Art as Experience, understood experience as something that emerges through the interaction between an individual and their environment.
+
+And I wonder what would happen if I returned to that very same hotel on a different day, in different company, with an entirely different state of mind.
+
+The architecture would be the same. The furniture would be the same. Even the coffee might be the same.
+
+And yet I might have a completely different experience.
+
+Which makes the idea of recommending an experience rather curious.
+
+I can recommend the place where something happened to me. But can I recommend what happened to me there?`;
+
+// id, title, primary, secondary, status, notes (reading / next action), foundation, example, central idea, emerging hypothesis, cross-links, extra
+function regSeed(id, title, primary, secondary, status, notes, foundation, example, central, hypothesis, links, extra){
+  return Object.assign({ id, title, primary, secondary: secondary ? secondary.split(',').map(s=>s.trim()) : [], status, series:'', format:'',
+    notes, foundation, example, central, hypothesis, links: links ? links.split(',').map(s=>s.trim()) : [], script:'', versions:[], log:[] }, extra||{});
+}
+function seedRegister(){
+  const OT = { series:"Olga's Theories" };
+  const entries = [
+    regSeed('N01','What exactly am I talking about?','Cross-graph','','Draft',"Pull snippets of the already published or filmed Reels; don't imply unpublished pieces are live.",'Editorial synthesis; no single theorist','Montage of Kant, Godot, breakfast and restaurant clips','The apparently disparate subjects form an inquiry into taste.','Taste can be explored through six connected dimensions.','E03,E04,E10,N11', Object.assign({ format:'Retrospective montage' }, OT)),
+    regSeed('N02','Please, describe a restaurant to me','Language','Perception','Parked','Conclusion provisional. Relational structure rather than attributes; cross-domain structural preferences as an open hypothesis, not a finding of Gentner.','Dedre Gentner, Structure-Mapping (1983)','Cabra Cega × four-handed piano piece','Analogy maps relationships rather than merely comparing attributes.','Taste may involve cross-domain preferences for underlying structures; not a finding established by Gentner.','E01,E16,N04', Object.assign({ format:'Talking head', script:REG_SCRIPT_N02 }, OT)),
+    regSeed('N03','How many restaurants are actually bistros?','Language','Navigation','Draft','Reframe as a follow-up to E21 rather than a repeat. Brief Rosch reminder; Wittgenstein family resemblance; overlapping categories. Examples to select.','Rosch; Wittgenstein, Philosophical Investigations §§65–71','Bistro, tasca and fine-dining characteristics; actual venues TBD','Categories can overlap; resemblance need not imply exclusive membership.','Representing degrees and dimensions of resemblance may be more useful than rigid labels.','E21,N11', Object.assign({ format:'Talking head + category diagram' }, OT)),
+    regSeed('N04','A place is not an experience','Perception','Language,Navigation','Draft','Revised draft; ending open. Place versus situated experience; card players, not assumed bridge.','John Dewey, Art as Experience (1934)','Rainy afternoon at Casa Velha do Palheiro; coffee, laptop, card players','Experience emerges from interaction between individual and environment.','A recommendation can identify a setting but cannot guarantee the same experience.','E03,N02,N06,N11', Object.assign({ format:'Talking head + Palheiro diary', script:REG_SCRIPT_N04 }, OT)),
+    regSeed('N05',"I don't entirely trust my own taste",'Perception','Judgement','Draft','Hume; wine recognition research; exposure need not imply universal preferences. Film with N08 as a perception / judgement pair.','Hume, Of the Standard of Taste; perceptual learning','Enjoying something previously disliked','Practice and comparison may change what we notice.','Taste can evolve through perceptual development without converging on universal preferences.','E06,E12,E04', Object.assign({ format:'Talking head' }, OT)),
+    regSeed('N06','What are restaurants actually selling?','Desire','Identity','Draft','Bourdieu, Pine/Gilmore; food, atmosphere, status, belonging, ceremony, privacy.','Bourdieu; Pine & Gilmore, experience economy','Dinner, ceremony, counter seats, visibility and privacy','A restaurant transaction may satisfy needs beyond food.','The desired experience may be a better guide to choice than cuisine alone.','E09,E14,N04,N11', Object.assign({ format:'Talking head + images' }, OT)),
+    regSeed('N07','A carrot, not caviar — expanded','Desire','Perception','Draft','Short version already done (E05). Veblen, Bourdieu; abundance, price signals, transformation and craft; hypothesis, not a universal trend.','Veblen; Bourdieu','Ordinary carrot versus prestigious caviar','Ingredient prestige and the value of transformation are distinct.','Luxury may increasingly be located in craft and imagination rather than ingredient status; not a universal trend.','E05,N10', Object.assign({ format:'Talking head' }, OT)),
+    regSeed('N08','Would you like it anonymously?','Judgement','Perception','Draft','Plassmann et al.; price and experience. Film with N05 as a perception / judgement pair.','Plassmann et al. (2008); Paul Bloom','Same wine presented with different prices','Contextual information can influence experienced pleasure.','Authorship and provenance may be part of enjoyment, not merely bias.','E03,E04,N04', Object.assign({ format:'Talking head' }, OT)),
+    regSeed('N09','The performance of authenticity','Identity','Desire','Draft','Goffman; authenticity as aesthetic code, without equating styling and insincerity.','Goffman, The Presentation of Self in Everyday Life','Handwritten menus, mismatched plates, exposed brick','Authenticity has recognisable aesthetic signals.','A deliberately produced aesthetic can communicate authenticity without proving or disproving sincerity.','E08,N08', Object.assign({ format:'Talking head + imagery' }, OT)),
+    regSeed('N10','The tyranny of originality','Perception','Judgement','Draft','Compare musical interpretation; distinguish originality and pleasure.','Musical interpretation as analogy; formal reading TBD','Beethoven interpretation versus an inventive dish one does not want to finish','Originality, technical accomplishment and pleasure are distinct judgements.','Pressure for novelty may sometimes conflict with the pleasure of eating.','E04,E10,N07', Object.assign({ format:'Talking head' }, OT)),
+    regSeed('N11','Taste as metadata','Navigation','Language','Draft','Rosch, Barsalou, Bowker & Star; venue attributes, prototype and contexts; preference as revisable evidence. Practical counterpart to N03 and N04.','Rosch; Barsalou; Bowker & Star','O Velho Eurico, Prado and CURA','Structured experiential distinctions can support contextual discovery.','A revisable ontology may support compatibility rather than universal ranking.','E19,E21,N03,N04,N06', { series:'Building Le Guideline' }),
+    regSeed('N12',"Instagram isn't the product",'Navigation','Desire','Draft','Inspiration → structured knowledge → matched choice → route. Product transition.','Product thesis; no single theoretical source','Instagram saved folder versus structured discovery and routes','Inspiration and actionable knowledge serve different purposes.','Editorial inspiration can become navigable through structured knowledge and contextual matching.','E15,E20,N11', { series:'Building Le Guideline' }),
+
+    regSeed('E01','Semantic Collider','Language','Navigation','Published','Aug 2; prior analytics recorded. Analogies using shared references.','Conceptual blending / analogy','Cross-domain restaurant comparisons','Shared references help communicate unfamiliar experiences.','Analogies may support discovery through meaningful relationships.','N02'),
+    regSeed('E02','Lakoff & Johnson / Metonymy (La Joya Cantina)','Language','Perception','Existing','Reel exists; publication to confirm. One diagnostic feature stands for the whole.','Lakoff & Johnson, metonymy','La Joya Cantina','One diagnostic feature can stand for a whole experience.','Salient features may help retrieval and recognition.','E17,N02'),
+    regSeed('E03','Your bad breakfast is not my bad breakfast','Judgement','Navigation','Filmed','Recording confirmed. Expectation-disconfirmation; consensus vs compatibility.','Expectation-disconfirmation','Breakfast and ratings','Disappointment depends partly on expectations.','Compatibility may be more useful than consensus.','N04,N08'),
+    regSeed('E04','Kant, hold my hand','Judgement','Perception','Published','An actual comment on the Reel was discussed. Agreeable, beautiful, good applied to restaurant criticism.','Kant','Restaurant criticism','Agreeable, beautiful and good are distinct judgements.','Separating judgements may clarify criticism.','N05,N10'),
+    regSeed('E05','A carrot, not caviar — short','Desire','Perception','Short version done','Short version reported done; the longer treatment is N07.','Luxury and value; further reading N07','Carrot versus caviar','Prestige and culinary value need not coincide.','Craft may constitute luxury.','N07'),
+    regSeed('E06','Good taste is pattern recognition','Perception','Identity','Published','Published (prior planner). Verify current portfolio if needed.','Pattern recognition','Taste across experiences','Recognising patterns can support appreciation.','Perceptual learning may change taste.','N05'),
+    regSeed('E07','Bad cook. Good taster.','Identity','Judgement','Existing','Creation vs appreciation.','Creation versus appreciation','Bad cook, good taster','Making and appreciating require different abilities.','Appreciation can be cultivated independently.','N05'),
+    regSeed('E08','Good taste can be boring','Identity','Perception','Existing','Predictability vs individuality.','Taste and individuality','Predictable good taste','Recognised good taste may become formulaic.','Individuality may require departures from convention.','N09'),
+    regSeed('E09','Restaurants as wardrobe / personal style','Identity','Language','Existing','Experiences as self-expression.','Personal style','Restaurants as wardrobe','Choices can express identity.','Experiential preferences may resemble personal style.','N06'),
+    regSeed('E10','Waiting for Godot / absurdity / chair','Perception','Language','Existing','Recognition precedes disruption; visuals developed.','Beckett; absurdity','Godot and chair illustrations','Disruption depends on recognition.','Surprise may require a familiar structure.','E11,N10'),
+    regSeed('E11','Recognition and surprise','Perception','Navigation','Existing','Balance relevance and curiosity.','Recognition and surprise','Chair variations','Taste can oscillate between familiarity and novelty.','Relevance and surprise can coexist.','E10,N11'),
+    regSeed('E12','Learn the language — Zeki','Perception','Judgement','Existing','Cultivated appreciation.','Semir Zeki','Learning the language of art','Knowledge can change what one perceives.','Cultivated perception may expand appreciation.','N05'),
+    regSeed('E13','Hidden gems vs good enough','Desire','Navigation','Existing','Obscurity is not quality.','Discovery and quality','Hidden gems','Obscurity does not establish quality.','Novelty and suitability should be distinguished.','N06'),
+    regSeed('E14','First visit vs second date','Desire','Identity','Existing','Novelty versus attachment.','Novelty and attachment','First visit versus second date','Returning and discovering satisfy different desires.','Repeat experiences can have independent value.','N04,N06'),
+    regSeed('E15',"You haven't tasted this. So why did you save it?",'Desire','Perception','Existing','Visual desire vs actual experience.','Visual desire','Saved restaurant images','Images can create desire before tasting.','Saving may reflect anticipated rather than experienced preference.','N12'),
+    regSeed('E16','Find the anchor','Language','Perception','Existing','Recognition as foundation for comparison.','Recognition and analogy','Familiar reference as anchor','Recognition provides a starting point for understanding.','Anchors may make unfamiliar experiences navigable.','N02'),
+    regSeed('E17','Every restaurant has a face / diagnostic attributes','Language','Navigation','Existing','Related to E02; avoid duplicate classification as a separate filmed Reel.','Diagnostic attributes; metonymy','Restaurant identity','Certain features are especially informative.','Diagnostic features may support meaningful comparisons.','E02,N11'),
+    regSeed('E18','Maps as wardrobe / geography vs topology','Navigation','Identity','Existing','Experiential relationships beyond distance.','Experiential topology','Maps as wardrobe','Experiential proximity differs from geographic proximity.','Preference-based relationships may support navigation.','N11'),
+    regSeed('E19','Catalogue before recommendation / editorial reasoning layer','Navigation','Language','Existing','Prototype fit, evidence, comparative memory, editorial hypothesis.','Editorial ontology','Catalogue before recommendation','Recommendations need structured comparative knowledge.','Evidence-based editorial reasoning may support discovery.','N11'),
+    regSeed('E20',"Saved posts aren't knowledge",'Navigation','Desire','Existing','Inspiration versus usable knowledge.','Inspiration versus knowledge','Saved posts','A collection of saved posts is not necessarily usable knowledge.','Structure can make inspiration actionable.','N12'),
+    regSeed('E21','How Italian is your Italian restaurant?','Language','Navigation','Filmed','Completed (confirmed); publication unverified. Rosch; prototypes and graded category membership. Cross-link N03.','Eleanor Rosch, prototypes','How Italian is your Italian restaurant?','Category membership can be graded.','Typicality can help describe differences within a category.','N03,N11')
+  ];
+  const decisions = [
+    'Publish the retrospective (N01) as a bridge, with clips already available.',
+    'N02 parked pending conclusion review; N03 reframed as an E21 follow-up; N04 current script recorded; N11 as practical counterpart.',
+    'Film N05 and N08 as a perception / judgement pair.',
+    'Film N06, N07, N09, N10 as standalones; N12 as product transition.',
+    'Check actual publication / filming status for each Existing item before changing the register.'
+  ].map((text,i)=>({ id:'d'+(i+1), text, done:false }));
+  const reading = [
+    ['Lakoff & Johnson, Metaphors We Live By','Chapters Metonymy; Categorization and Highlighting','https://press.uchicago.edu/ucp/books/book/chicago/M/bo3637992'],
+    ['Rosch (1978), Principles of Categorization','Cognitive economy, basic level and prototypes','https://web.eecs.umich.edu/~stellayu/teach/2023action/papers/1978roschCategorization.pdf'],
+    ['Wittgenstein, Philosophical Investigations §§65–71','Family resemblance. Suggested primary passage',''],
+    ['Bruner (1991), The Narrative Construction of Reality','Opening discussion and narrative features','https://doi.org/10.1086/448619'],
+    ['Hume (1757), Of the Standard of Taste','Practice, comparison, delicacy','https://englishphilosophy.org/hume/empl1/st'],
+    ['Hughson & Boakes (2009), Passive perceptual learning in relation to wine','Abstract','https://pubmed.ncbi.nlm.nih.gov/18622887/'],
+    ['Charles Spence, Gastrophysics','The meal remembered, the atmospheric meal, the personalized meal','https://www.penguinrandomhouse.com/books/547661/gastrophysics-by-charles-spence/'],
+    ['Pierre Bourdieu, Distinction','Introduction; The Sense of Distinction; The Choice of the Necessary','https://www.mit.edu/~allanmc/bourdieu1.pdf'],
+    ['Pine & Gilmore (1998), Welcome to the Experience Economy','','https://hbr.org/1998/07/welcome-to-the-experience-economy'],
+    ['Veblen, The Theory of the Leisure Class','Chapters IV and VI','https://www.gutenberg.org/ebooks/833'],
+    ['Paul Bloom, How Pleasure Works','Origin and essentialism; author talk','https://www.ted.com/talks/paul_bloom_the_origins_of_pleasure'],
+    ['Plassmann et al. (2008), Marketing actions can modulate neural representations of experienced pleasantness','Abstract and experimental design','https://pubmed.ncbi.nlm.nih.gov/18195362/'],
+    ['Goffman, The Presentation of Self in Everyday Life','Fronts, in the chapter Performances (suggested)',''],
+    ['Bowker & Star, Sorting Things Out','Introduction on what classification does (suggested)',''],
+    ['Lawrence Barsalou (1983), Ad hoc categories','Situational goals (suggested)',''],
+    ['John Dewey (1934), Art as Experience','Interaction between organism and environment (suggested)','']
+  ].map(([title,note,url],i)=>({ id:'r'+(i+1), title, note, url, done:false }));
+  const journal = [{ id:'j1', date:'2026-12-03', t:Date.UTC(2026,11,3,9,0,0), text:'Working register v4 brought into the planner: 21 existing concepts, 12 new, scripts for N02 and N04.' }];
+  return { entries, decisions, reading, journal };
+}
+function ensureRegister(){
+  if(!state.register || typeof state.register!=='object') state.register = seedRegister();
+  const R = state.register;
+  ['entries','decisions','reading','journal'].forEach(k=>{ if(!Array.isArray(R[k])) R[k] = []; });
+  R.entries.forEach(e=>{
+    if(!Array.isArray(e.secondary)) e.secondary = e.secondary ? [e.secondary] : [];
+    if(!Array.isArray(e.links)) e.links = [];
+    if(!Array.isArray(e.versions)) e.versions = [];
+    if(!Array.isArray(e.log)) e.log = [];
+    ['title','status','primary','series','format','notes','foundation','example','central','hypothesis','script'].forEach(f=>{ if(typeof e[f]!=='string') e[f] = e[f]==null ? '' : String(e[f]); });
+  });
+}
+
+let tastePane = 'board';   // Taste series: 'board' or 'register'
+let regTab = (()=>{ try{ return localStorage.getItem('leguideline-reg-tab') || 'concepts'; }catch(e){ return 'concepts'; } })();
+let regFilter = { dim:'', status:'', batch:'', series:'', q:'' };
+let regEdit = null;        // { id, isNew, d: draft copy, orig, focus }
+let signoffFor = null;     // { id, title, priority, assignee, filmDue, editDue, due }
+
+function regEntries(){ ensureRegister(); return state.register.entries; }
+function regEntry(id){ return regEntries().find(e=>e.id===id); }
+function regBatch(e){ return /^E/i.test(e.id) ? 'existing' : 'new'; }
+function regOrder(a,b){
+  const p = e=>[regBatch(e)==='new'?0:1, parseInt(String(e.id).replace(/\D/g,''),10)||9999];
+  const x = p(a), y = p(b); return x[0]-y[0] || x[1]-y[1] || String(a.id).localeCompare(String(b.id));
+}
+// the video a signed-off concept became (wherever it has been moved since)
+function videoTaskById(id){
+  for(const [k] of VIDEO_SERIES){ const t = (state.tasks['video-'+k]||[]).find(x=>x.id===id); if(t) return { k:'video-'+k, t }; }
+  return null;
+}
+function regLinked(e){ return e && e.signedOff && e.signedOff.taskId ? videoTaskById(e.signedOff.taskId) : null; }
+function regCanSign(e){ return !regLinked(e) && !['Published','Filmed'].includes(e.status); }
+function regToSign(){ return regEntries().filter(e=>e.status==='Draft' && !regLinked(e)).length; }
+function regLog(e, text){ e.log = e.log || []; e.log.push({ id:uid(), date:todayStr(), t:Date.now(), text }); }
+function regStatusCls(s){ return ({ 'Draft':'s-draft','Parked':'s-parked','Signed off':'s-signed','Filmed':'s-filmed','Published':'s-published','Existing':'s-existing','Short version done':'s-short' })[s] || ''; }
+function regStatusPill(s){ return `<span class="reg-status ${regStatusCls(s)}">${escapeHtml(s||'—')}</span>`; }
+function regDimTags(e){ return `<div class="reg-dimtags"><span class="dim-tag">${escapeHtml(e.primary||'—')}</span>${(e.secondary||[]).map(s=>`<span class="dim-tag sec">${escapeHtml(s)}</span>`).join('')}</div>`; }
+function regBoardLabel(L){
+  const series = (VIDEO_SERIES.find(([s])=>'video-'+s===L.k)||[])[1] || 'Video Prod';
+  const col = (COLS.find(([v])=>v===colOf(L.t.status))||[,''])[1];
+  return `${series} › ${col}`;
+}
+function regBoardCell(e){
+  const L = regLinked(e);
+  if(L) return `<button class="reg-link" onclick="event.stopPropagation(); goToTask('${L.k}','${L.t.id}')" title="Open the video on the board">${escapeHtml(regBoardLabel(L))}</button><div class="reg-faint">signed off ${fmtDate(e.signedOff.date)}</div>`;
+  if(!regCanSign(e)) return `<span class="reg-faint">—</span>`;
+  return `<button class="reg-sign" onclick="event.stopPropagation(); openSignoff('${e.id}')">${e.signedOff?'Sign off again':'Sign off'}</button>${e.signedOff?`<div class="reg-faint">its video was removed</div>`:''}`;
+}
+
+function registerButton(){
+  const n = regToSign();
+  return `<button class="add-btn outline reg-open-btn" onclick="openTasteRegister()" title="Concepts, scripts and how the thinking moved${n?` · ${n} draft${n===1?'':'s'} to sign off`:''}">Register${n?`<span class="n">${n}</span>`:''}</button>`;
+}
+function openTasteRegister(){ view = { stream:'content', subarea:'video' }; videoSeries = 'taste'; tastePane = 'register'; render(); window.scrollTo(0,0); }
+function closeTasteRegister(){ tastePane = 'board'; render(); }
+function setRegTab(t){ regTab = t; try{ localStorage.setItem('leguideline-reg-tab', t); }catch(e){} render(); }
+function setRegFilter(f, v){ regFilter[f] = v; render(); }
+function clearRegFilter(){ regFilter = { dim:'', status:'', batch:'', series:'', q:'' }; render(); }
+function regPasses(e){
+  const f = regFilter;
+  if(f.dim && e.primary!==f.dim && !(e.secondary||[]).includes(f.dim)) return false;
+  if(f.status==='__open'){ if(!(regCanSign(e) && ['Draft','Parked','Short version done','Existing'].includes(e.status))) return false; }
+  else if(f.status==='__board'){ if(!regLinked(e)) return false; }
+  else if(f.status && e.status!==f.status) return false;
+  if(f.batch && regBatch(e)!==f.batch) return false;
+  if(f.series==='__none'){ if(e.series) return false; } else if(f.series && e.series!==f.series) return false;
+  if(f.q){
+    const q = f.q.toLowerCase().trim();
+    const hay = [e.id,e.title,e.primary,(e.secondary||[]).join(' '),e.series,e.format,e.notes,e.foundation,e.example,e.central,e.hypothesis,e.script].join(' ').toLowerCase();
+    if(q && !hay.includes(q)) return false;
+  }
+  return true;
+}
+// search filters rows in place, so typing keeps focus
+function applyRegFilter(){
+  const tb = document.querySelector('table.reg-table'); if(!tb) return;
+  let shown = 0; const per = {};
+  tb.querySelectorAll('tr[data-regid]').forEach(tr=>{
+    const e = regEntry(tr.dataset.regid); const ok = !!e && regPasses(e);
+    tr.style.display = ok ? '' : 'none';
+    if(ok){ shown++; per[tr.dataset.group] = (per[tr.dataset.group]||0)+1; }
+  });
+  tb.querySelectorAll('tr[data-reghead]').forEach(tr=>{
+    const n = per[tr.dataset.reghead]||0;
+    tr.style.display = n ? '' : 'none';
+    const g = tr.previousElementSibling; if(g && g.classList.contains('ro-gap')) g.style.display = n ? '' : 'none';
+    const el = tr.querySelector('.n'); if(el) el.textContent = n;
+  });
+  const nm = tb.querySelector('tr.no-match'); if(nm) nm.style.display = shown ? 'none' : '';
+  const total = regEntries().length;
+  const c = document.getElementById('reg-count'); if(c) c.textContent = shown===total ? '' : `${shown} of ${total} concepts`;
+}
+
+function registerView(){
+  const all = regEntries();
+  const toSign = regToSign(), onBoard = all.filter(e=>regLinked(e)).length;
+  const withScript = all.filter(e=>e.script.trim()).length;
+  const tabs = [['concepts','Concepts', all.length],['scripts','Scripts', withScript],['evolution','Evolution',''],['reading','Reading', state.register.reading.length]];
+  const body = regTab==='scripts' ? regScriptsPane() : regTab==='evolution' ? regEvolutionPane() : regTab==='reading' ? regReadingPane() : regConceptsPane();
+  return `
+    <div class="topbar">
+      <div>
+        <h1>Taste register</h1>
+        <div class="date">${all.length} concepts · ${toSign} draft${toSign===1?'':'s'} to sign off · ${onBoard} on the board</div>
+      </div>
+      <div class="stream-tagline">Olga’s Theories and Building Le Guideline across six dimensions of taste. Sign a concept off and it becomes a video in Taste › Ideas, linked back here.</div>
+    </div>
+    <div class="board-head">
+      <div class="view-toggle" role="tablist" aria-label="Register">
+        ${tabs.map(([k,l,n])=>`<button class="${regTab===k?'on':''}" role="tab" aria-selected="${regTab===k}" onclick="setRegTab('${k}')">${l}${n!==''?` <span style="font-size:10.5px; color:var(--ink-faint);">${n}</span>`:''}</button>`).join('')}
+      </div>
+      <div class="board-actions">
+        <button class="add-btn outline" onclick="closeTasteRegister()">‹ Taste board</button>
+        <button class="add-btn" onclick="newRegEntry()">Add concept</button>
+      </div>
+    </div>
+    ${body}`;
+}
+
+function regConceptsPane(){
+  const all = regEntries().slice().sort(regOrder);
+  const f = regFilter;
+  const dimCards = REG_DIMS.map(([d,q])=>{
+    const p = all.filter(e=>e.primary===d).length, s = all.filter(e=>(e.secondary||[]).includes(d)).length;
+    return `<button class="reg-dim ${f.dim===d?'on':''}" onclick="setRegFilter('dim', regFilter.dim==='${d}' ? '' : '${d}')" aria-pressed="${f.dim===d}">
+      <b>${d}</b><span class="q">${escapeHtml(q)}</span><span class="n">${p} primary · ${s} secondary</span></button>`;
+  }).join('');
+  const sel = (field, opts)=>`<select class="${f[field]?'on':''}" onchange="setRegFilter('${field}',this.value)" aria-label="${field}">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${f[field]===v?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
+  const active = f.dim || f.status || f.batch || f.series || f.q;
+  const bar = `<div class="filter-bar table-filters">
+      <input type="search" class="table-search ${f.q?'on':''}" placeholder="Search ideas, theorists, scripts" value="${escapeHtml(f.q)}" oninput="regFilter.q=this.value; this.classList.toggle('on',!!this.value); applyRegFilter()" aria-label="Search the register">
+      ${sel('status', [['','Any status'],['__open','Waiting for sign-off'],['__board','On the Taste board'], ...REG_STATUS.map(s=>[s,s])])}
+      ${sel('batch', [['','New and existing'],['new','New batch'],['existing','Existing material']])}
+      ${sel('series', [['','Any format'], ...REG_SERIES.map(s=>[s,s]), ['__none','Format not set']])}
+      ${sel('dim', [['','Any dimension'], ...REG_DIMS.map(([d])=>[d,d]), ['Cross-graph','Cross-graph']])}
+      ${active?`<button class="clear" onclick="clearRegFilter()">Clear filters</button>`:''}
+      <span class="table-count" id="reg-count"></span>
+    </div>`;
+  const row = e=>{
+    const links = (e.links||[]).map(id=>{ const x = regEntry(id); return x ? `<button class="reg-xl" onclick="event.stopPropagation(); regScrollTo('${escapeHtml(id)}')" title="Go to ${escapeHtml(id)} · ${escapeHtml(x.title)}">${escapeHtml(id)}</button>` : `<span class="reg-xl missing">${escapeHtml(id)}</span>`; }).join('');
+    return `<tr data-regid="${escapeHtml(e.id)}" data-group="${regBatch(e)}" onclick="openRegEntry('${escapeHtml(e.id)}')">
+      <td><span class="reg-id">${escapeHtml(e.id)}</span></td>
+      <td><div class="reg-title">${escapeHtml(e.title)}</div>
+        ${e.central?`<div class="reg-sub">${escapeHtml(e.central)}</div>`:''}
+        ${e.hypothesis?`<div class="reg-faint" style="margin-top:3px;">Hypothesis · ${escapeHtml(e.hypothesis)}</div>`:''}
+        ${links?`<div class="reg-links">${links}</div>`:''}
+        ${e.script.trim()?`<span class="reg-has">Script</span>`:''}</td>
+      <td>${regDimTags(e)}${e.series?`<div class="reg-faint" style="margin-top:6px;">${escapeHtml(e.series)}</div>`:''}</td>
+      <td><div class="reg-sub" style="margin-top:0;">${escapeHtml(e.foundation||'—')}</div>${e.format?`<div class="reg-faint" style="margin-top:4px;">${escapeHtml(e.format)}</div>`:''}</td>
+      <td>${regStatusPill(e.status)}</td>
+      <td>${regBoardCell(e)}</td>
+    </tr>`;
+  };
+  const groups = [['new','New batch','#2c20d0'],['existing','Existing material','#c9c9c9']];
+  const body = groups.map(([g,label,c],gi)=>{
+    const list = all.filter(e=>regBatch(e)===g);
+    if(!list.length) return '';
+    return (gi ? `<tr class="ro-gap" aria-hidden="true"><td colspan="6"></td></tr>` : '') +
+      `<tr class="ro-group" data-reghead="${g}" style="--gc:${c}"><td colspan="6"><button type="button" tabindex="-1" style="cursor:default;"><span class="ro-gname">${label}</span><span class="n">${list.length}</span></button></td></tr>` +
+      list.map(row).join('');
+  }).join('') + `<tr class="no-match" style="display:none"><td colspan="6" class="empty-block">Nothing matches these filters.</td></tr>`;
+  return `
+    <div class="reg-dims">${dimCards}</div>
+    ${bar}
+    <div class="table-scroll"><table class="outreach reg-table">
+      <thead><tr>
+        <th style="width:52px">ID</th><th>Concept</th><th style="width:170px">Dimensions</th><th style="width:200px">Foundation</th><th style="width:118px">Status</th><th style="width:150px">Taste board</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>`;
+}
+
+function regParas(text){ return text.trim().split(/\n\s*\n/).map(p=>`<p>${escapeHtml(p.trim()).replace(/\n/g,'<br>')}</p>`).join(''); }
+function regScriptsPane(){
+  const all = regEntries().slice().sort(regOrder);
+  const withScript = all.filter(e=>e.script.trim());
+  const without = all.filter(e=>!e.script.trim() && regBatch(e)==='new');
+  const cards = withScript.map(e=>{
+    const L = regLinked(e);
+    const words = e.script.trim().split(/\s+/).length;
+    return `<div class="card reg-script-card">
+      <div class="reg-script-head">
+        <div>
+          <span class="reg-id">${escapeHtml(e.id)}</span>
+          <h2>${escapeHtml(e.title)}</h2>
+          <div class="reg-script-meta">${regStatusPill(e.status)}<span class="dim-tag">${escapeHtml(e.primary)}</span>${(e.secondary||[]).map(s=>`<span class="dim-tag sec">${escapeHtml(s)}</span>`).join('')}<span class="reg-faint">${words} words · about ${Math.max(1, Math.round(words/150*60/5)*5)} s spoken</span></div>
+        </div>
+        <div class="reg-script-actions">
+          <button class="btn-ghost" onclick="openRegEntry('${e.id}','rg-script')">Edit script</button>
+          ${L ? `<button class="reg-link" onclick="goToTask('${L.k}','${L.t.id}')">${escapeHtml(regBoardLabel(L))}</button>` : regCanSign(e) ? `<button class="reg-sign" onclick="openSignoff('${e.id}')">Sign off</button>` : ''}
+        </div>
+      </div>
+      <div class="reg-script">${regParas(e.script)}</div>
+      <div class="reg-script-foot">${e.foundation?escapeHtml(e.foundation):''}${e.notes?` · ${escapeHtml(e.notes)}`:''}${e.versions.length?` · ${e.versions.length} earlier version${e.versions.length===1?'':'s'}`:''}</div>
+    </div>`;
+  }).join('');
+  const rest = without.length ? `<div class="card reg-card">
+      <h2>No script yet</h2>
+      <p class="reg-note">New concepts that don't have a script in the register.</p>
+      ${without.map(e=>`<div class="proj-row" onclick="openRegEntry('${e.id}','rg-script')"><div class="proj-main"><div class="proj-title"><span class="reg-id">${escapeHtml(e.id)}</span> ${escapeHtml(e.title)}</div><div class="proj-meta">${escapeHtml(e.central||'')}</div></div><span class="reg-link">Write script</span></div>`).join('')}
+    </div>` : '';
+  return (cards || `<div class="empty-block">No scripts yet. Open a concept to write one.</div>`) + rest;
+}
+
+function regEvolutionPane(){
+  const R = state.register, all = regEntries().slice().sort(regOrder);
+  const nowIdx = REG_PERIODS.length-1;
+  const periods = REG_PERIODS.map((p,i)=>{
+    const list = all.filter(e=> p.cross
+      ? (p.dims.includes(e.primary) && (e.secondary||[]).some(s=>s!==e.primary && p.dims.includes(s)))
+      : e.primary===p.dims[0]);
+    return `<div class="reg-period ${i===nowIdx?'now':''}">
+      <div class="reg-when">${p.when}</div>
+      <div class="reg-focus">${p.focus}</div>
+      ${p.cross?`<div class="reg-faint" style="margin:-4px 0 6px;">Crosses perception, desire and judgement</div>`:''}
+      ${list.length ? list.map(e=>`<button class="reg-pitem" onclick="openRegEntry('${e.id}')"><span class="reg-id">${escapeHtml(e.id)}</span> ${escapeHtml(e.title)}</button>`).join('') : `<div class="reg-faint">None yet</div>`}
+    </div>`;
+  }).join('');
+  const feed = [];
+  regEntries().forEach(e=>(e.log||[]).forEach(l=>feed.push(Object.assign({ ref:e.id, refTitle:e.title }, l))));
+  (R.journal||[]).forEach(l=>feed.push(Object.assign({ ref:'' }, l)));
+  feed.sort((a,b)=>(b.t||0)-(a.t||0) || String(b.date||'').localeCompare(String(a.date||'')));
+  const feedHtml = feed.length ? feed.slice(0,80).map(l=>`<div class="reg-log-row">
+      <span class="when">${fmtDate(l.date)}</span>
+      <div class="what">${l.ref?`<button class="reg-xl" onclick="openRegEntry('${escapeHtml(l.ref)}')" title="${escapeHtml(l.refTitle||'')}">${escapeHtml(l.ref)}</button> `:''}${escapeHtml(l.text)}</div>
+      <button class="del" title="Delete" aria-label="Delete this note" onclick="delRegLog('${escapeHtml(l.ref)}','${l.id}')">✕</button>
+    </div>`).join('') : `<div class="empty-block">Nothing logged yet.</div>`;
+  const dec = R.decisions.map(d=>`<div class="idea-item ${d.done?'done':''}">
+      <input type="checkbox" ${d.done?'checked':''} onchange="toggleRegItem('decisions','${d.id}')" aria-label="Done">
+      <div class="txt">${escapeHtml(d.text)}</div>
+      <button class="del" onclick="delRegItem('decisions','${d.id}')" aria-label="Delete">✕</button>
+    </div>`).join('') || `<div class="empty-block">No decisions noted.</div>`;
+  return `
+    <div class="card reg-card">
+      <h2>How the thinking moved</h2>
+      <div class="pub-sub">A chronology of thought, not verified publication dates. Each period lists the concepts whose primary dimension it explored; December lists the ones that cross perception, desire and judgement.</div>
+      <div class="reg-timeline">${periods}</div>
+    </div>
+    <div class="planning-grid">
+      <div class="card reg-card">
+        <h2>Thinking log</h2>
+        <div class="pub-sub" style="margin-bottom:10px;">Notes, changes of mind, script revisions, status changes and sign-offs, newest first.</div>
+        <div class="ritual-add" style="margin:0 0 8px;">
+          <select id="rt-ref" aria-label="About which concept"><option value="">General</option>${all.map(e=>`<option value="${escapeHtml(e.id)}">${escapeHtml(e.id)} · ${escapeHtml(e.title)}</option>`).join('')}</select>
+          <input type="text" id="rt-text" placeholder="A thought, a doubt, a change of mind…" onkeydown="if(event.key==='Enter') addRegThought()">
+          <button onclick="addRegThought()">Add</button>
+        </div>
+        <div class="reg-log">${feedHtml}</div>
+      </div>
+      <div class="card reg-card">
+        <h2>Next production decisions</h2>
+        <div class="pub-sub" style="margin-bottom:10px;">Tick them off as they're settled.</div>
+        ${dec}
+        <div class="ritual-add"><input type="text" id="rd-text" placeholder="Add a decision" onkeydown="if(event.key==='Enter') addRegItem('decisions')"><button onclick="addRegItem('decisions')">Add</button></div>
+      </div>
+    </div>`;
+}
+
+function regReadingPane(){
+  const R = state.register;
+  const rows = R.reading.map(r=>`<div class="idea-item reg-read ${r.done?'done':''}">
+      <input type="checkbox" ${r.done?'checked':''} onchange="toggleRegItem('reading','${r.id}')" aria-label="Read">
+      <div class="txt">${r.url?`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a>`:escapeHtml(r.title)}${r.note?`<small>${escapeHtml(r.note)}</small>`:''}</div>
+      <button class="del" onclick="delRegItem('reading','${r.id}')" aria-label="Delete">✕</button>
+    </div>`).join('') || `<div class="empty-block">No reading yet.</div>`;
+  return `
+    <div class="card reg-card">
+      <h2>Targeted reading</h2>
+      <p class="reg-note" style="margin-top:4px;">Recovered from the earlier list: ${escapeHtml(REG_RECOVERED)}</p>
+      ${rows}
+      <div class="ritual-add">
+        <input type="text" id="rr-title" placeholder="Title, author (year)" onkeydown="if(event.key==='Enter') addRegItem('reading')">
+        <input type="text" id="rr-note" placeholder="Which part" onkeydown="if(event.key==='Enter') addRegItem('reading')">
+        <input type="text" id="rr-url" placeholder="Link (optional)" onkeydown="if(event.key==='Enter') addRegItem('reading')">
+        <button onclick="addRegItem('reading')">Add</button>
+      </div>
+      <p class="reg-faint" style="margin:16px 0 0;">${escapeHtml(REG_BOUNDARY)}</p>
+    </div>`;
+}
+
+/* ---- register lists: decisions, reading, thinking log ---- */
+function toggleRegItem(list, id){ const x = state.register[list].find(i=>i.id===id); if(!x) return; x.done = !x.done; save(); render(); }
+function delRegItem(list, id){ state.register[list] = state.register[list].filter(i=>i.id!==id); save(); render(); }
+function addRegItem(list){
+  if(list==='decisions'){
+    const el = document.getElementById('rd-text'); const text = (el && el.value || '').trim(); if(!text) return;
+    state.register.decisions.push({ id:uid(), text, done:false });
+  } else {
+    const title = (document.getElementById('rr-title').value||'').trim(); if(!title) return;
+    let url = (document.getElementById('rr-url').value||'').trim();
+    if(url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+    state.register.reading.push({ id:uid(), title, note:(document.getElementById('rr-note').value||'').trim(), url, done:false });
+  }
+  save(); render();
+}
+function addRegThought(){
+  const text = ((document.getElementById('rt-text')||{}).value||'').trim(); if(!text) return;
+  const ref = (document.getElementById('rt-ref')||{}).value || '';
+  const e = ref && regEntry(ref);
+  if(e) regLog(e, text);
+  else state.register.journal.push({ id:uid(), date:todayStr(), t:Date.now(), text });
+  save(); render();
+}
+function delRegLog(ref, id){
+  if(!confirm('Delete this note from the thinking log?')) return;
+  const e = ref && regEntry(ref);
+  if(e) e.log = (e.log||[]).filter(l=>l.id!==id);
+  else state.register.journal = state.register.journal.filter(l=>l.id!==id);
+  save(); render();
+}
+
+/* ---- the concept dialog: edits a draft, so nothing is lost if the page redraws ---- */
+function openRegisterEntry(id){
+  view = { stream:'content', subarea:'video' }; videoSeries = 'taste'; tastePane = 'register';
+  editingTask = null;
+  if(regEntry(id)) openRegEntry(id); else render();
+}
+function openRegEntry(id, focus){
+  if(regEdit && regEdit.id!==id){ if(!commitRegDraft()) return; }
+  const e = regEntry(id); if(!e) return;
+  const d = clone(e); d.linksText = (d.links||[]).join(', ');
+  regEdit = { id, isNew:false, d, orig:clone(d), focus: focus || null };
+  render();
+}
+function newRegEntry(){
+  const max = regEntries().reduce((m,e)=>{ const x = /^N(\d+)$/i.exec(e.id); return x ? Math.max(m, +x[1]) : m; }, 0);
+  const id = 'N' + String(max+1).padStart(2,'0');
+  const d = regSeed(id, '', 'Perception', '', 'Draft', '', '', '', '', '', '', { series:"Olga's Theories" });
+  d.linksText = '';
+  regEdit = { id, isNew:true, d, orig:clone(d), focus:'rg-title' };
+  render();
+}
+function regSet(f, v){ if(regEdit) regEdit.d[f] = v; }
+function regToggleSec(dim, el){
+  const s = regEdit.d.secondary || (regEdit.d.secondary = []);
+  const i = s.indexOf(dim); if(i>=0) s.splice(i,1); else s.push(dim);
+  el.classList.toggle('on', i<0);
+}
+function regDirty(){ return regEdit && !eq(regEdit.d, regEdit.orig); }
+function closeRegEntry(){
+  if(regDirty() && !confirm('Discard your changes to this concept?')) return;
+  regEdit = null; render();
+}
+// writes the draft into the register; returns false if it can't
+function commitRegDraft(){
+  if(!regEdit) return true;
+  const d = clone(regEdit.d);
+  d.title = (d.title||'').trim();
+  if(!d.title){ alert('Give the concept a title first.'); const t = document.getElementById('rg-title'); if(t) t.focus(); return false; }
+  d.links = [...new Set(String(d.linksText||'').split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))].filter(x=>x!==d.id.toUpperCase());
+  delete d.linksText;
+  let e = regEntry(regEdit.id);
+  if(!e){
+    d.log = d.log || []; regLog(d, 'Concept added');
+    regEntries().push(d);
+  } else if(!eq(regEdit.d, regEdit.orig)){
+    const oldScript = (e.script||'').trim(), newScript = (d.script||'').trim();
+    if(oldScript && newScript!==oldScript){
+      d.versions = [{ id:uid(), date:todayStr(), t:Date.now(), script:e.script }].concat(e.versions||[]).slice(0,25);
+      regLog(d, newScript ? 'Script revised' : 'Script cleared');
+    } else if(!oldScript && newScript){ regLog(d, 'Script written'); }
+    if(d.status!==e.status) regLog(d, `Status: ${e.status} → ${d.status}`);
+    if(d.hypothesis.trim()!==(e.hypothesis||'').trim() && e.hypothesis) regLog(d, `Hypothesis was: “${e.hypothesis}”`);
+    // keep notes added to this concept elsewhere while the dialog was open
+    const have = new Set((d.log||[]).map(l=>l.id));
+    (e.log||[]).forEach(l=>{ if(!have.has(l.id)) d.log.push(l); });
+    Object.keys(e).forEach(k=>{ if(!(k in d)) delete e[k]; });
+    Object.assign(e, d);
+  }
+  regEdit = null;
+  save();
+  return true;
+}
+function saveRegEntry(){ if(commitRegDraft()) render(); }
+function deleteRegEntry(){
+  const e = regEntry(regEdit.id); if(!e){ regEdit = null; render(); return; }
+  if(!confirm(`Delete ${e.id} “${e.title}” from the register? A video already on the board stays there.`)) return;
+  const before = clone(state);
+  state.register.entries = regEntries().filter(x=>x.id!==e.id);
+  regEdit = null; save(); render();
+  toastUndo(`Deleted ${e.id} from the register`, before);
+}
+function restoreRegVersion(i){
+  const v = (regEdit.d.versions||[])[i]; if(!v) return;
+  if(!confirm(`Put the version from ${fmtDate(v.date)} back in the script box? The current text is kept as a version when you save.`)) return;
+  regEdit.d.script = v.script; regEdit.focus = 'rg-script'; render();
+}
+function addRegThoughtInDialog(){
+  const el = document.getElementById('rg-thought'); const text = (el && el.value || '').trim(); if(!text) return;
+  const l = { id:uid(), date:todayStr(), t:Date.now(), text };
+  regEdit.d.log = (regEdit.d.log||[]).concat([l]);
+  regEdit.orig.log = (regEdit.orig.log||[]).concat([l]);     // a note is saved straight away, not with the draft
+  const e = regEntry(regEdit.id); if(e){ e.log = (e.log||[]).concat([l]); save(); }
+  regEdit.focus = 'rg-thought'; render();
+}
+// a cross-link in the list: go to that concept's row and highlight it
+function regScrollTo(id){
+  const e = regEntry(id); if(!e) return;
+  if(regTab!=='concepts' || !regPasses(e)){
+    if(!regPasses(e)) regFilter = { dim:'', status:'', batch:'', series:'', q:'' };
+    regTab = 'concepts'; render();
+  }
+  const tr = document.querySelector(`tr[data-regid="${id}"]`); if(!tr) return;
+  tr.scrollIntoView({ behavior:'smooth', block:'center' });
+  tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash');
+  setTimeout(()=>tr.classList.remove('flash'), 2400);
+}
+function regJump(id){ if(commitRegDraft()) openRegEntry(id); }
+function regGoTask(k, id){ if(commitRegDraft()) goToTask(k, id); }
+function regLinkChips(text){
+  return String(text||'').split(/[\s,;]+/).filter(Boolean).map(id=>{
+    const x = regEntry(id.toUpperCase());
+    return x && (!regEdit || x.id!==regEdit.id) ? `<button type="button" class="reg-xl" onclick="regJump('${escapeHtml(x.id)}')" title="Save and open">${escapeHtml(x.id)} · ${escapeHtml(x.title)}</button>` : '';
+  }).join('');
+}
+function regRefreshLinks(){ const el = document.getElementById('rg-linkchips'); if(el && regEdit) el.innerHTML = regLinkChips(regEdit.d.linksText); }
+
+function renderRegModal(){
+  if(!regEdit) return '';
+  const d = regEdit.d, saved = regEntry(regEdit.id);
+  const L = saved ? regLinked(saved) : null;
+  const inp = (f, label, ph)=>`<label>${label}</label><input type="text" id="rg-${f}" value="${escapeHtml(d[f]||'')}" placeholder="${ph||''}" oninput="regSet('${f}',this.value)">`;
+  const ta = (f, label, ph, cls)=>`<label>${label}</label><textarea id="rg-${f}" class="${cls||'reg-small'}" placeholder="${ph||''}" oninput="regSet('${f}',this.value)">${escapeHtml(d[f]||'')}</textarea>`;
+  const opt = (list, cur)=>list.map(v=>`<option value="${escapeHtml(v)}" ${v===cur?'selected':''}>${escapeHtml(v)}</option>`).join('');
+  const versions = (d.versions||[]).length ? `<details class="reg-versions"><summary>${d.versions.length} earlier version${d.versions.length===1?'':'s'} of the script</summary>
+      ${d.versions.map((v,i)=>`<div class="reg-version"><b>${fmtDate(v.date)}</b><span>${escapeHtml((v.script||'').trim().split('\n')[0])}</span><button class="link-btn" onclick="restoreRegVersion(${i})">Use this one</button></div>`).join('')}</details>` : '';
+  const log = (d.log||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(l=>`<div class="reg-log-row"><span class="when">${fmtDate(l.date)}</span><div class="what">${escapeHtml(l.text)}</div></div>`).join('');
+  const canSign = saved ? regCanSign(saved) : !['Published','Filmed'].includes(d.status);
+  return `
+  <div class="modal-overlay" id="reg-overlay" onclick="if(event.target===this) closeRegEntry()">
+    <div class="modal-box reg-modal">
+      <div class="reg-modal-head"><span class="reg-id">${escapeHtml(d.id)}</span><h2>${regEdit.isNew?'New concept':'Concept'}</h2>${regStatusPill(saved?saved.status:d.status)}</div>
+      ${L?`<div class="reg-linkedbar">Signed off ${fmtDate(saved.signedOff.date)} · now in <b>${escapeHtml(regBoardLabel(L))}</b> as “${escapeHtml(L.t.title)}”<button class="reg-link" onclick="regGoTask('${L.k}','${L.t.id}')">Open on the board ›</button></div>`
+        : saved && saved.signedOff ? `<div class="reg-linkedbar">Signed off ${fmtDate(saved.signedOff.date)}, but its video is no longer on the board. You can sign it off again.</div>` : ''}
+      <label>Title</label>
+      <input type="text" id="rg-title" value="${escapeHtml(d.title)}" placeholder="Working title" oninput="regSet('title',this.value)">
+      <div class="row">
+        <div><label>Primary dimension</label><select onchange="regSet('primary',this.value)">${opt(REG_PRIMARY, d.primary)}</select></div>
+        <div><label>Status</label><select onchange="regSet('status',this.value)">${opt(REG_STATUS, d.status)}</select></div>
+        <div><label>Editorial format</label><select onchange="regSet('series',this.value)"><option value="" ${!d.series?'selected':''}>—</option>${opt(REG_SERIES, d.series)}</select></div>
+      </div>
+      <label>Secondary dimensions</label>
+      <div class="fmt-chips">${REG_DIMS.map(([dim])=>`<button type="button" class="fmt-chip ${(d.secondary||[]).includes(dim)?'on':''}" onclick="regToggleSec('${dim}', this)">${dim}</button>`).join('')}</div>
+      <div class="row">
+        <div>${inp('format','Production format','e.g. Talking head + images')}</div>
+        <div>${inp('example','Example','The place, dish or scene')}</div>
+      </div>
+      ${inp('foundation','Theoretical foundation','Who, which text, which year')}
+      ${ta('central','Central idea','')}
+      ${ta('hypothesis','Emerging hypothesis','Keep it a hypothesis: may, might, not a finding')}
+      ${ta('notes','Reading / next action','')}
+      <label>Cross-links</label>
+      <input type="text" id="rg-links" value="${escapeHtml(d.linksText||'')}" placeholder="e.g. E03, N04" oninput="regSet('linksText',this.value); regRefreshLinks()">
+      <div class="reg-links" id="rg-linkchips">${regLinkChips(d.linksText)}</div>
+      ${ta('script','Script','Write the script here. Leave a blank line between paragraphs.','reg-scriptbox')}
+      ${versions}
+      <label>Thinking log</label>
+      <div class="reg-log">${log || `<div class="reg-faint" style="padding:4px 0 8px;">Nothing yet. Script revisions, status changes and sign-off are logged here automatically.</div>`}</div>
+      <div class="ritual-add"><input type="text" id="rg-thought" placeholder="Add a thought about this concept" onkeydown="if(event.key==='Enter'){event.preventDefault(); addRegThoughtInDialog();}"><button onclick="addRegThoughtInDialog()">Add</button></div>
+      <div class="actions">
+        <div class="reg-left">${saved?`<button class="btn-ghost" style="color:var(--red);" onclick="deleteRegEntry()">Delete</button>`:''}</div>
+        <button class="btn-ghost" onclick="closeRegEntry()">Cancel</button>
+        <button class="add-btn outline" onclick="saveRegEntry()">Save</button>
+        ${canSign?`<button class="btn-solid" onclick="openSignoff('${escapeHtml(d.id)}')" title="Save, then add it to Video Prod › Taste">Sign off ›</button>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---- sign off: the concept becomes a video in Video Prod › Taste › Ideas ---- */
+function usualTasteAssignee(){
+  const n = {}; (state.tasks['video-taste']||[]).forEach(t=>{ if(t.assignee) n[t.assignee] = (n[t.assignee]||0)+1; });
+  return Object.keys(n).sort((a,b)=>n[b]-n[a])[0] || '';
+}
+function openSignoff(id){
+  if(regEdit){ if(!commitRegDraft()) return; }
+  const e = regEntry(id); if(!e) return;
+  if(regLinked(e)){ toast(`${e.id} is already on the board`); render(); return; }
+  signoffFor = { id, title:regVideoTitle(e), priority:'med', assignee:usualTasteAssignee(), filmDue:'', editDue:'', due:'' };
+  render();
+  setTimeout(()=>{ const i = document.getElementById('so-title'); if(i) i.focus(); }, 30);
+}
+// videos signed off from the register are named "TH Taste - Concept title"
+function regVideoTitle(e){ return 'TH Taste - ' + (e.title||'').trim(); }
+function closeSignoff(){ signoffFor = null; render(); }
+function regTaskNotes(e){
+  const dot = s=>{ s = (s||'').trim(); return s && !/[.!?]$/.test(s) ? s+'.' : s; };
+  return [dot(e.central), e.hypothesis && 'Hypothesis: '+dot(e.hypothesis), e.foundation && 'Foundation: '+dot(e.foundation),
+    e.example && 'Example: '+dot(e.example), e.script.trim() ? 'Script is in the Taste register.' : 'No script yet.', `From the Taste register · ${e.id}.`]
+    .filter(Boolean).join(' ');
+}
+function confirmSignoff(){
+  const s = signoffFor; const e = s && regEntry(s.id); if(!e) return;
+  const title = (s.title||'').trim() || regVideoTitle(e);
+  const before = clone(state);
+  const k = 'video-taste'; if(!state.tasks[k]) state.tasks[k] = [];
+  const t = { id:uid(), title, notes:regTaskNotes(e), due:s.due||'', priority:s.priority||'med', status:'backlog', rank:nextRank(k),
+    assignee:s.assignee||'', filmDue:s.filmDue||'', editDue:s.editDue||'', registerId:e.id };
+  state.tasks[k].push(t);
+  if(e.status!=='Signed off'){ e.statusBefore = e.status; regLog(e, `Status: ${e.status} → Signed off`); }
+  e.status = 'Signed off';
+  e.signedOff = { date:todayStr(), taskId:t.id };
+  regLog(e, `Signed off · added to Video Prod › Taste as “${title}”`);
+  signoffFor = null; save(); render();
+  toastUndo(`${e.id} signed off · added to Taste › Ideas`, before);
+}
+function renderSignoffModal(){
+  if(!signoffFor) return '';
+  const s = signoffFor, e = regEntry(s.id); if(!e) return '';
+  return `
+  <div class="modal-overlay" id="signoff-overlay" onclick="if(event.target===this) closeSignoff()">
+    <div class="modal-box" style="max-width:540px;">
+      <h2>Sign off ${escapeHtml(e.id)}</h2>
+      <p class="dump-sub">Adds a video to Video Prod › Taste, in Ideas, with the concept, hypothesis and foundation in its description and a link back to the register. The concept is marked Signed off.</p>
+      <label>Video title</label>
+      <input type="text" id="so-title" value="${escapeHtml(s.title)}" oninput="signoffFor.title=this.value" onkeydown="if(event.key==='Enter') confirmSignoff()">
+      <div class="row">
+        <div><label>Priority</label><select onchange="signoffFor.priority=this.value">
+          <option value="high" ${s.priority==='high'?'selected':''}>High priority</option>
+          <option value="med" ${s.priority==='med'?'selected':''}>Medium priority</option>
+          <option value="low" ${s.priority==='low'?'selected':''}>Low priority</option></select></div>
+        <div><label>Assigned to</label><select data-prev="${escapeHtml(s.assignee)}" onchange="personPick(this); if(this.value!=='__add') signoffFor.assignee=this.value">${personOptions(s.assignee)}</select></div>
+      </div>
+      <div class="row">
+        <div><label class="step-label step-film">Film</label><input type="date" value="${s.filmDue}" onchange="signoffFor.filmDue=this.value"></div>
+        <div><label class="step-label step-montage">Montage</label><input type="date" value="${s.editDue}" onchange="signoffFor.editDue=this.value"></div>
+        <div><label class="step-label step-publish">Publish</label><input type="date" value="${s.due}" onchange="signoffFor.due=this.value"></div>
+      </div>
+      <p class="reg-faint" style="margin:10px 0 0;">Dates are optional. A date this week moves the video to This week on its own.</p>
+      <div class="actions">
+        <button class="btn-ghost" onclick="closeSignoff()">Cancel</button>
+        <button class="btn-solid" onclick="confirmSignoff()">Sign off and add to Taste</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 const OUTREACH_STATUS_CLASS = { 'Agreed':'status-agreed', 'Filmed':'status-filmed', 'Reached out':'status-reached' };
@@ -3989,6 +5007,8 @@ function renderEditModal(){
       </div>
       <label>Talk / project <span style="text-transform:none; letter-spacing:0;">· groups it on the Overview</span></label>
       ${pickChips('project', t)}
+      <label>Format <span style="text-transform:none; letter-spacing:0;">· pick one or more</span></label>
+      ${pickChips('format', t)}
       <label>Platform <span style="text-transform:none; letter-spacing:0;">· pick one or more</span></label>
       ${pickChips('platform', t)}
       ${taskPlatforms(t).length?`<label>Already out on <span style="text-transform:none; letter-spacing:0;">· tick each platform once it’s posted</span></label>
@@ -4201,7 +5221,7 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
-  if(state){ const a = autoPromote(), b = linkVideoClosure(); if(a || b) save(); }
+  if(state){ const a = autoPromote(), b = linkVideoClosure(), c = normalizeVideoTitles(); if(a || b || c) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
   root.style.padding = '0'; root.style.color = '';
@@ -4223,8 +5243,13 @@ function render(){
     ${renderBackupsModal()}
     ${renderDumpModal()}
     ${renderBankColModal()}
+    ${renderRegModal()}
+    ${renderSignoffModal()}
+    ${renderSplitModal()}
   `;
   bindEvents();
+  applyRegFilter();
+  if(regEdit && regEdit.focus){ const el = document.getElementById(regEdit.focus); regEdit.focus = null; if(el){ el.focus(); if(el.scrollIntoView) el.scrollIntoView({block:'center'}); } }
   applyColumnWidths();
   document.querySelectorAll('input[type=date]').forEach(markDate);
   bindPublishPlan();
@@ -4249,6 +5274,7 @@ function render(){
         filmDue: (document.getElementById('e-film')||{}).value,
         editDue: (document.getElementById('e-edit')||{}).value,
         platforms: pickedChips('platform'),
+        formats: pickedChips('format'),
         projects: pickedChips('project'),
         posted: document.getElementById('e-posted') ? [...document.querySelectorAll('#e-posted .fmt-chip')].map(c=>({ p:c.dataset.fmt, on:c.classList.contains('on'), date:c.dataset.date })) : null
       });
@@ -4413,7 +5439,7 @@ function bindEvents(){
     el.addEventListener('click', ()=>{
       const [stream, subarea, series] = el.getAttribute('data-navitem').split(':');
       view = { stream, subarea: subarea || null };
-      if(series) videoSeries = series;
+      if(series){ videoSeries = series; tastePane = 'board'; }
       render();
     });
   });
