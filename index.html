@@ -1099,8 +1099,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '03.12-l';
-const APP_BUILD = 202612032100; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '03.12-m';
+const APP_BUILD = 202612032200; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -1219,30 +1219,39 @@ function videoNextDate(t){
 }
 /* ---- video names: a new video starts with its series code, and you can edit or delete it.
    Taste, Product, Founder: "TH <Series> - "; Discovery: "D Discovery - "; Talk and Other: none. ---- */
-const SERIES_PREFIX = { taste:'TH Taste - ', product:'TH Product - ', founder:'TH Founder - ', discovery:'D Discovery - ' };
-const ANY_PREFIX_RE = /^\s*(?:TH|D)\s+(?:Taste|Product|Founder|Discovery|Other|Talk)\s*[-–—]\s*/i;
+const SERIES_PREFIX = { taste:'TH Taste - ', product:'TH Product - ', founder:'TH Founder - ', discovery:'D - ' };
+// one series code at the start: "TH Taste - ", "D Discovery - ", or a bare "D - "; stacked codes are matched together
+const ANY_PREFIX_RE = /^(?:\s*(?:(?:TH|D)\s+(?:Taste|Product|Founder|Discovery|Other|Talk)|D)\s*[-–—]\s*)+/i;
 function seriesPrefix(seriesKey){ return SERIES_PREFIX[seriesKey] || ''; }
 // moving a video between series: swap a series code it already has, leave any other title alone
 function swapSeriesPrefix(title, seriesKey){
   const raw = String(title||'');
   if(!ANY_PREFIX_RE.test(raw)) return raw;
-  const name = raw.replace(ANY_PREFIX_RE, '');
-  return seriesPrefix(seriesKey) + name;
+  return seriesPrefix(seriesKey) + raw.replace(ANY_PREFIX_RE, '');
 }
 function swapAddPrefix(k, seriesKey){
   const el = document.getElementById('f-title-'+k); if(!el) return;
   const v = el.value;
-  if(!v.trim()) el.value = seriesPrefix(seriesKey);
-  else el.value = swapSeriesPrefix(v, seriesKey);
+  el.value = v.trim() ? swapSeriesPrefix(v, seriesKey) : seriesPrefix(seriesKey);
   el.focus(); el.setSelectionRange(el.value.length, el.value.length);
 }
-// one-time tidy-up of names the earlier version forced: TH Discovery → D Discovery, no TH Other
-function migrateTitleRule(){
-  if(state.titleRule===2) return false;
-  (state.tasks['video-discovery']||[]).forEach(t=>{ t.title = String(t.title||'').replace(/^\s*TH\s+Discovery\s*-\s*/i, 'D Discovery - '); if(t.splitBase) t.splitBase = t.splitBase.replace(/^\s*TH\s+Discovery\s*-\s*/i, 'D Discovery - '); });
-  (state.tasks['video-other']||[]).forEach(t=>{ t.title = String(t.title||'').replace(/^\s*TH\s+Other\s*-\s*/i, ''); if(t.splitBase) t.splitBase = t.splitBase.replace(/^\s*TH\s+Other\s*-\s*/i, ''); });
-  state.titleRule = 2;
-  return true;
+/* Tidy series codes that are wrong for their series: stacked ones ("TH Discovery - D Discovery - Amago"),
+   old Discovery ones ("TH/D Discovery - " → "D - ") and "TH Other - ". A title with no code is never touched,
+   so deleting the code stays deleted. Runs every time, so an older open tab can't leave a mess behind. */
+function fixSeriesCode(title, seriesKey){
+  const raw = String(title||'');
+  const m = raw.match(ANY_PREFIX_RE); if(!m) return raw;
+  const name = raw.slice(m[0].length);
+  if(!name.trim()) return raw;
+  return seriesPrefix(seriesKey) + name;
+}
+function repairSeriesCodes(){
+  let changed = false;
+  VIDEO_SERIES.forEach(([k])=>(state.tasks['video-'+k]||[]).forEach(t=>{
+    const n = fixSeriesCode(t.title, k); if(n!==t.title){ t.title = n; changed = true; }
+    if(t.splitBase){ const b = fixSeriesCode(t.splitBase, k); if(b!==t.splitBase){ t.splitBase = b; changed = true; } }
+  }));
+  return changed;
 }
 function toggleMilestone(taskKey, id, doneKey){
   const t = (state.tasks[taskKey]||[]).find(t=>t.id===id); if(!t) return;
@@ -5423,7 +5432,7 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
-  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = migrateTitleRule(), e = migrateFilmedPlaceNames(); if(a || b || c || d || e) save(); }
+  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(); if(a || b || c || d || e) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
   root.style.padding = '0'; root.style.color = '';
