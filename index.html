@@ -1139,8 +1139,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-j';
-const APP_BUILD = 202612042000; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '04.12-k';
+const APP_BUILD = 202612042100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -4080,17 +4080,56 @@ function regEvolutionPane(){
     </div>`;
 }
 
+/* ---- reading from concepts: authors and texts named in a concept's Theoretical foundation join the Reading list ---- */
+// "Hume, Of the Standard of Taste" and "Plassmann et al. (2008)" count; "Pattern recognition" or "Product thesis" don't
+function isSourceText(seg){
+  const t = String(seg||'').trim();
+  if(!/^[A-ZÀ-Ý]/.test(t) || /\bTBD\b/.test(t)) return false;
+  if(/\(\d{4}\)|\b(1[5-9]|20)\d\d\b/.test(t)) return true;
+  const author = t.split(/[,(]/)[0].replace(/\bet al\.?/i,'').trim();
+  const words = author.split(/\s+/).filter(w=>w && w!=='&' && !/^(and|de|da|von|van|der|le|la)$/i.test(w));
+  return words.length>0 && words.length<=4 && words.every(w=>/^[A-ZÀ-Ý][A-Za-zÀ-ÿ'’.]*$/.test(w));
+}
+function sourceKey(text){
+  const author = String(text||'').split(/[,(]/)[0].replace(/\bet al\.?/i,'').trim();
+  const last = author.split(/\s+/).filter(w=>w && w!=='&').pop() || '';
+  return last.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+}
+function conceptSources(){
+  const map = {};   // key -> { text, concepts:[entry] }
+  regEntries().forEach(e=>String(e.foundation||'').split(';').map(x=>x.trim()).filter(isSourceText).forEach(seg=>{
+    const k = sourceKey(seg); if(!k) return;
+    (map[k] = map[k] || { text:seg, concepts:[] }).concepts.push(e);
+  }));
+  return map;
+}
+function syncReadingFromConcepts(){
+  if(!state.register) return false;
+  const R = state.register; R.readingDismissed = R.readingDismissed || [];
+  const have = new Set(R.reading.map(r=>sourceKey(r.title)));
+  let changed = false;
+  Object.entries(conceptSources()).forEach(([k, v])=>{
+    if(have.has(k) || R.readingDismissed.includes(k) || R.reading.some(r=>r.id==='auto-'+k)) return;
+    R.reading.push({ id:'auto-'+k, title:v.text, note:'', url:'', done:false, auto:true });
+    changed = true;
+  });
+  return changed;
+}
 function regReadingPane(){
   const R = state.register;
-  const rows = R.reading.map(r=>`<div class="idea-item reg-read ${r.done?'done':''}">
+  const used = conceptSources();
+  const rows = R.reading.map(r=>{
+    const u = (used[sourceKey(r.title)]||{}).concepts || [];
+    return `<div class="idea-item reg-read ${r.done?'done':''}">
       <input type="checkbox" ${r.done?'checked':''} onchange="toggleRegItem('reading','${r.id}')" aria-label="Read">
-      <div class="txt">${r.url?`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a>`:escapeHtml(r.title)}${r.note?`<small>${escapeHtml(r.note)}</small>`:''}</div>
+      <div class="txt">${r.url?`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a>`:escapeHtml(r.title)}${r.note?`<small>${escapeHtml(r.note)}</small>`:''}${r.auto?`<small>Added from a concept’s foundation</small>`:''}
+        ${u.length?`<div class="reg-links">${u.map(e=>`<button class="reg-xl" onclick="openRegEntry('${escapeHtml(e.id)}')" title="${escapeHtml(e.title)}">${escapeHtml(e.id)} · ${escapeHtml(e.title)}</button>`).join('')}</div>`:''}</div>
       <button class="del" onclick="delRegItem('reading','${r.id}')" aria-label="Delete">✕</button>
-    </div>`).join('') || `<div class="empty-block">No reading yet.</div>`;
+    </div>`; }).join('') || `<div class="empty-block">No reading yet.</div>`;
   return `
     <div class="card reg-card">
       <h2>Targeted reading</h2>
-      <p class="reg-note" style="margin-top:4px;">Recovered from the earlier list: ${escapeHtml(REG_RECOVERED)}</p>
+      <p class="reg-note" style="margin-top:4px;">Authors and texts named in a concept’s Theoretical foundation are added here automatically, and each item shows the concepts that use it. Recovered from the earlier list: ${escapeHtml(REG_RECOVERED)}</p>
       ${rows}
       <div class="ritual-add">
         <input type="text" id="rr-title" placeholder="Title, author (year)" onkeydown="if(event.key==='Enter') addRegItem('reading')">
@@ -4104,7 +4143,12 @@ function regReadingPane(){
 
 /* ---- register lists: decisions, reading, thinking log ---- */
 function toggleRegItem(list, id){ const x = state.register[list].find(i=>i.id===id); if(!x) return; x.done = !x.done; save(); render(); }
-function delRegItem(list, id){ state.register[list] = state.register[list].filter(i=>i.id!==id); save(); render(); }
+function delRegItem(list, id){
+  const x = state.register[list].find(i=>i.id===id);
+  // an item added from a concept stays deleted (it isn't added again)
+  if(list==='reading' && x && x.auto){ state.register.readingDismissed = (state.register.readingDismissed||[]).concat([sourceKey(x.title)]); }
+  state.register[list] = state.register[list].filter(i=>i.id!==id); save(); render();
+}
 function addRegItem(list){
   if(list==='decisions'){
     const el = document.getElementById('rd-text'); const text = (el && el.value || '').trim(); if(!text) return;
@@ -5675,7 +5719,7 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
-  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(), f = dropLocationFromNames(), g = syncRegisterWithBoard(); if(a || b || c || d || e || f || g) save(); }
+  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(), f = dropLocationFromNames(), g = syncRegisterWithBoard(), h = syncReadingFromConcepts(); if(a || b || c || d || e || f || g || h) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
   root.style.padding = '0'; root.style.color = '';
