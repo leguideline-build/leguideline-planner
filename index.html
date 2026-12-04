@@ -1139,8 +1139,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-h';
-const APP_BUILD = 202612041800; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '04.12-i';
+const APP_BUILD = 202612041900; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -4230,63 +4230,52 @@ function regScrollTo(id){
   setTimeout(()=>tr.classList.remove('flash'), 2400);
 }
 /* ---- ChatGPT: copy a brief for the open concept, open the project; paste the reply back as the script ---- */
-function setChatGPTLink(){
-  const cur = state.chatgptLink || '';
-  const v = prompt('Paste the link to your ChatGPT project (open the project in ChatGPT and copy the address).\nLeave empty to open a new chat instead.', cur);
-  if(v===null) return;
-  let link = v.trim();
-  if(link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
-  if(link && !/^https:\/\/(chatgpt\.com|chat\.openai\.com)\//i.test(link)){ alert('That doesn’t look like a ChatGPT link (it should start with https://chatgpt.com/).'); return; }
-  state.chatgptLink = link; save(); render();
-}
+// a prompt written from what the concept means: the question it explores, the idea, the doubt, the thinking, the scene
 function regBrief(d){
-  const dims = REG_DIMS.map(([n,q])=>`- ${n}: ${q}`).join('\n');
-  const links = String(d.linksText||'').split(/[\s,;]+/).filter(Boolean).map(id=>{ const x = regEntry(id.toUpperCase()); return x ? `- ${x.id} ${x.title}: ${x.central||''}` : ''; }).filter(Boolean).join('\n');
-  const voice = regEntries().filter(e=>e.id!==d.id && e.script.trim()).slice(0,2).map(e=>`[${e.id} · ${e.title}]\n${e.script.trim()}`).join('\n\n');
-  return [
-`I'm working on Le Guideline's Taste series: short talking-head videos (Instagram Reels / TikTok / YouTube Shorts, about 60–90 seconds) exploring taste through six dimensions:
-${dims}
+  const q = n=>{ const x = REG_DIMS.find(([k])=>k===n); return x ? x[1] : ''; };
+  const lower = t=>t ? t.charAt(0).toLowerCase()+t.slice(1) : t;
+  const nameOf = id=>{ const x = regEntry(String(id).toUpperCase()); return x ? `“${x.title}”` : id; };
+  const plain = t=>String(t||'').replace(/\b([EN]\d{2})\b/g, (m,id)=>regEntry(id) ? nameOf(id) : m).trim();
+  const main = d.primary && d.primary!=='Cross-graph' ? q(d.primary) : '';
+  const also = (d.secondary||[]).filter(x=>x!==d.primary).map(q).filter(Boolean);
+  const related = String(d.linksText||'').split(/[\s,;]+/).filter(Boolean).map(id=>regEntry(id.toUpperCase())).filter(x=>x && x.id!==d.id)
+    .map(x=>`- “${x.title}”${x.central ? ': '+lower(x.central) : ''}`).join('\n');
+  const tone = regEntries().filter(e=>e.id!==d.id && e.script.trim()).slice(0,1).map(e=>e.script.trim())[0] || '';
+  const building = d.series==='Building Le Guideline';
+  const parts = [];
+  parts.push(`Write a script for a short talking-head video, about 60–90 seconds, for Instagram Reels, TikTok and YouTube Shorts. I'm Olga, and I make Le Guideline, a restaurant discovery project. ${building
+    ? 'This one is about how we are building it: take the idea below and show how it changes the way someone finds a restaurant that suits them.'
+    : 'This series is my own exploration of taste, using restaurants and food as the way in.'}`);
+  if(main) parts.push(`The question underneath it: ${lower(main)}${also.length ? ` It also touches on: ${also.map(lower).join(' ')}` : ''}`);
+  else if(d.primary==='Cross-graph') parts.push('It pulls together several of the questions I keep coming back to: whose taste it is, how we describe an experience, what we notice, what we judge, what we want, and how we find what suits us.');
+  parts.push(`Working title: ${d.title}`);
+  if(d.central) parts.push(`The idea: ${plain(d.central)}`);
+  if(d.hypothesis) parts.push(`What I'm wondering (keep it an open thought, not a conclusion): ${plain(d.hypothesis)}`);
+  if(d.foundation) parts.push(`Thinking to draw on: ${plain(d.foundation)}. Use it accurately. Don't credit them with anything they didn't say, and present my own leap as mine.`);
+  if(d.example) parts.push(`The scene to build it around: ${plain(d.example)}`);
+  if(d.format) parts.push(`On screen: ${plain(d.format)}`);
+  if(d.notes) parts.push(`Notes to keep in mind: ${plain(d.notes)}`);
+  if(related) parts.push(`Related ideas of mine, made or in the works, so don't repeat them (a light nod is fine):\n${related}`);
+  parts.push(d.script.trim()
+    ? `My current draft. Keep what works, tighten the rest, and tell me what you changed:\n\n${d.script.trim()}`
+    : 'There is no draft yet.');
+  if(tone) parts.push(`For tone only (don't reuse its content), this is how I sound:\n\n${tone}`);
+  parts.push(`How it should sound: first person, conversational, short lines that are easy to say out loud. Start with something concrete the viewer can picture, bring in the thinking briefly and in plain words, and end on a question rather than a verdict. Words like "perhaps", "I wonder" and "might" are welcome; lectures aren't.
 
-Please check this concept and propose a script.`,
-`CONCEPT ${d.id}: ${d.title}
-Format: ${[d.series, d.format].filter(Boolean).join(' · ') || 'talking head'}
-Primary dimension: ${d.primary}${(d.secondary||[]).length ? ' · secondary: '+d.secondary.join(', ') : ''}
-Theoretical foundation: ${d.foundation || '—'}
-Example: ${d.example || '—'}
-Central idea: ${d.central || '—'}
-Emerging hypothesis: ${d.hypothesis || '—'}
-Notes / next action: ${d.notes || '—'}`,
-links ? `RELATED CONCEPTS\n${links}` : '',
-d.script.trim() ? `CURRENT DRAFT\n${d.script.trim()}` : 'There is no draft yet.',
-voice ? `MY VOICE (earlier scripts, for tone and rhythm only)\n${voice}` : '',
-`WHAT I NEED
-1. Check the concept: is the foundation used accurately? Flag any claim that turns a hypothesis into a finding, or attributes something to a thinker they didn't say.
-2. Propose a script in my voice: first person, short lines, one concrete scene, a question to finish rather than a verdict. Keep hypotheses as hypotheses (may, might, I wonder).
-3. Put the script alone between the lines ---SCRIPT--- and ---END---, with a blank line between paragraphs, then add your notes after ---END---.`
-  ].filter(Boolean).join('\n\n');
+Give me the script between a line ---SCRIPT--- and a line ---END---, with a blank line between paragraphs. After ---END---, add two or three short notes: anything about the thinking that might be inaccurate, and one alternative opening line.`);
+  return parts.join('\n\n');
 }
 function fallbackCopy(text){
   const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(e){} ta.remove(); return ok;
 }
-function askChatGPT(){
+function copyRegPrompt(){
   if(!regEdit) return;
-  const d = regEdit.d;
-  if(!(d.title||'').trim()){ alert('Give the concept a title first.'); return; }
-  const brief = regBrief(d);
-  const link = state.chatgptLink;
-  // a new chat can take the brief in its address; a project gets it pasted
-  const url = link ? link : (brief.length < 6000 ? 'https://chatgpt.com/?q=' + encodeURIComponent(brief) : 'https://chatgpt.com/');
-  // copy first, while this page still has focus, then open ChatGPT
-  let copied = fallbackCopy(brief);
-  let pending = null;
-  if(!copied && navigator.clipboard && window.isSecureContext) pending = navigator.clipboard.writeText(brief).then(()=>true).catch(()=>false);
-  const win = window.open(url, '_blank'); if(win){ try{ win.opener = null; }catch(e){} }
-  const say = ok=>toast(!link && brief.length<6000 ? 'Opened ChatGPT with the brief · press send'
-    : ok ? 'Brief copied · paste it into ChatGPT (Cmd+V) and send' : 'Couldn’t copy the brief · try Ask ChatGPT again');
-  if(pending) pending.then(say); else say(copied);
-  if(!win) setTimeout(()=>toast('Your browser blocked the new tab · allow pop-ups for this site'), 1600);
-  regEdit.pasteOpen = true; regEdit.focus = null; render();
+  const text = regBrief(regEdit.d);
+  const el = document.getElementById('rg-prompt'); if(el) el.value = text;
+  if(fallbackCopy(text)){ toast('Prompt copied · paste it into ChatGPT'); return; }
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(()=>toast('Prompt copied · paste it into ChatGPT')).catch(()=>{ if(el){ el.focus(); el.select(); } toast('Select all and copy (Cmd+C)'); }); return; }
+  if(el){ el.focus(); el.select(); } toast('Select all and copy (Cmd+C)');
 }
 function useGPTReply(){
   const raw = (regEdit.gptReply || (document.getElementById('rg-gptreply')||{}).value || '').trim();
@@ -4295,7 +4284,7 @@ function useGPTReply(){
   const script = (m ? m[1] : raw).replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();
   regEdit.d.script = script;
   regEdit.pasteOpen = false; regEdit.gptReply = '';
-  regEdit.d.log = (regEdit.d.log||[]).concat([{ id:uid(), date:todayStr(), t:Date.now(), text:'Script proposed with ChatGPT (pasted in)' }]);
+  regEdit.d.log = (regEdit.d.log||[]).concat([{ id:uid(), date:todayStr(), t:Date.now(), text:'Script pasted in' }]);
   regEdit.focus = 'rg-script'; render();
   toast('Script added · Save to keep it (the old one becomes an earlier version)');
 }
@@ -4349,12 +4338,15 @@ function renderRegModal(){
       <div class="reg-links" id="rg-linkchips">${regLinkChips(d.linksText)}</div>
       ${ta('script','Script','Write the script here. Leave a blank line between paragraphs.','reg-scriptbox')}
       <div class="gpt-row">
-        <button type="button" class="add-btn outline" onclick="askChatGPT()" title="Copies a brief for this concept and opens your ChatGPT project">Ask ChatGPT ›</button>
-        <button type="button" class="btn-ghost" onclick="regEdit.pasteOpen=!regEdit.pasteOpen; regEdit.focus=regEdit.pasteOpen?'rg-gptreply':null; render();">${regEdit.pasteOpen?'Close':'Paste reply'}</button>
-        <span class="reg-faint">${state.chatgptLink ? `Opens your project · <button type="button" class="reg-move" style="margin:0" onclick="setChatGPTLink()">change link</button>` : `<button type="button" class="reg-move" style="margin:0" onclick="setChatGPTLink()">Add your ChatGPT project link</button> (otherwise it opens a new chat)`}</span>
+        <button type="button" class="add-btn outline" onclick="regEdit.promptOpen=!regEdit.promptOpen; regEdit.pasteOpen=false; render();">${regEdit.promptOpen?'Hide prompt':'Prompt for ChatGPT'}</button>
+        <button type="button" class="btn-ghost" onclick="regEdit.pasteOpen=!regEdit.pasteOpen; regEdit.promptOpen=false; regEdit.focus=regEdit.pasteOpen?'rg-gptreply':null; render();">${regEdit.pasteOpen?'Close':'Paste a script'}</button>
       </div>
+      ${regEdit.promptOpen ? `<div class="gpt-paste">
+        <textarea id="rg-prompt" class="reg-small" style="min-height:260px; font-size:12.5px; line-height:1.5" readonly onfocus="this.select()">${escapeHtml(regBrief(d))}</textarea>
+        <div class="gpt-row"><button type="button" class="btn-solid" onclick="copyRegPrompt()">Copy prompt</button><span class="reg-faint">Built from this concept as it is now. Paste it into ChatGPT, then bring the script back with Paste a script.</span></div>
+      </div>` : ''}
       ${regEdit.pasteOpen ? `<div class="gpt-paste">
-        <textarea id="rg-gptreply" class="reg-small" style="min-height:140px" placeholder="Paste ChatGPT's whole reply here. If it has ---SCRIPT--- and ---END--- markers, only the script between them is used." oninput="regEdit.gptReply=this.value">${escapeHtml(regEdit.gptReply||'')}</textarea>
+        <textarea id="rg-gptreply" class="reg-small" style="min-height:140px" placeholder="Paste the script (or ChatGPT's whole reply: if it has ---SCRIPT--- and ---END--- lines, only the script between them is used)." oninput="regEdit.gptReply=this.value">${escapeHtml(regEdit.gptReply||'')}</textarea>
         <div class="gpt-row"><button type="button" class="btn-solid" onclick="useGPTReply()">Use as script</button><span class="reg-faint">Your current script is kept as an earlier version when you save.</span></div>
       </div>` : ''}
       ${versions}
