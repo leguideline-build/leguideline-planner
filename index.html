@@ -1030,6 +1030,64 @@
   .task .meta .reg-chip{ font-weight:700; }
   table.reg-table tr.flash td{ animation:regflash 2.4s ease; }
   .proj-tools{ display:flex; justify-content:flex-end; margin:-4px 0 10px; }
+  /* Bank of Places › visit plan */
+  .visit-card{ padding:18px 18px 16px; margin-bottom:18px; }
+  .vcal-wrap{ display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:16px; align-items:start; }
+  @media (max-width:1000px){ .vcal-wrap{ grid-template-columns:1fr; } }
+  .vcal-card{ padding:18px; }
+  .vcal-card h2, .vplaces h2{ font-size:14.5px; font-weight:700; margin:0 0 3px; }
+  .vcal-head, .vcal-week{ display:grid; grid-template-columns:22px repeat(7, minmax(0,1fr)); gap:5px; }
+  .vcal-head{ margin:12px 0 4px; }
+  .vcal-head span{ font-size:10.5px; color:var(--ink-faint); padding-left:4px; }
+  .vcal-week{ margin-bottom:5px; }
+  .vcal-wk{ font-size:11px; color:var(--ink-faint); text-align:center; padding-top:7px; }
+  .vcal-week.has .vcal-wk{ color:var(--ink); }
+  .vcal-day{ min-height:78px; background:var(--line-soft); border-radius:8px; padding:5px; display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .vcal-day.out{ opacity:.4; }
+  .vcal-day.past:not(.today){ opacity:.7; }
+  .vcal-day.today{ background:var(--white); box-shadow:inset 0 0 0 1px var(--ink); }
+  .vcal-day.over{ background:var(--white); box-shadow:inset 0 0 0 1.5px var(--film), 0 0 0 1px var(--ink-faint); }
+  .vcal-num{ font-size:11px; font-weight:700; padding:0 2px; }
+  .vchip{ display:flex; align-items:center; gap:4px; background:var(--white); border:1px solid var(--line); border-left:3px solid var(--film); border-radius:5px; padding:3px 5px; font-size:10.5px; line-height:1.3; cursor:grab; }
+  .vchip span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vchip.done{ border-left-color:var(--ink-faint); color:var(--ink-soft); cursor:pointer; }
+  .vchip.late{ border-left-color:var(--publish); }
+  .vchip-x{ all:unset; cursor:pointer; color:var(--ink-faint); font-size:10px; opacity:0; }
+  .vchip:hover .vchip-x{ opacity:1; }
+  .vchip-x:hover{ color:var(--red); }
+  .vplaces{ padding:16px; position:sticky; top:16px; }
+  .vplaces input[type=search]{ width:100%; box-sizing:border-box; margin:10px 0 6px; border:1px solid var(--line); border-radius:999px; padding:7px 12px; font-family:inherit; font-size:12px; }
+  .vf-row{ display:flex; gap:6px; margin-bottom:8px; }
+  .vf-row select{ flex:1; min-width:0; border:1px solid var(--line); border-radius:999px; padding:6px 8px; font-family:inherit; font-size:11.5px; background:var(--white); }
+  .vplace-list{ max-height:62vh; overflow:auto; display:flex; flex-direction:column; gap:4px; }
+  .vplace{ border:1px solid var(--line); border-radius:6px; padding:6px 8px; cursor:grab; background:var(--white); display:flex; flex-direction:column; gap:1px; }
+  .vplace:hover{ border-color:var(--ink-faint); }
+  .vplace b{ font-size:12px; }
+  .vplace span{ font-size:10.5px; color:var(--ink-faint); }
+  .vplace.vundated{ border-left:3px solid var(--film); }
+  .vplace.vundated span{ display:flex; justify-content:space-between; align-items:center; }
+  .visit-card h2{ font-size:14.5px; font-weight:700; margin:0 0 3px; }
+  .vweek{ display:flex; gap:14px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--line-soft); }
+  .vweek-label{ flex:none; width:150px; display:flex; flex-direction:column; gap:1px; font-size:12px; padding-top:4px; }
+  .vweek-label span{ font-size:10.5px; color:var(--ink-faint); }
+  .vweek.now .vweek-label b::after{ content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--film); box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); margin-left:6px; vertical-align:1px; }
+  .vweek.late .vweek-label b{ color:var(--publish); }
+  .vweek-body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+  .vweek-pick{ max-width:420px; border:1px dashed var(--line); background:var(--white); border-radius:6px; padding:7px 10px; font-family:inherit; font-size:12px; color:var(--ink-soft); }
+  .visit{ display:flex; align-items:center; gap:10px; padding:7px 10px; border:1px solid var(--line); border-left:4px solid var(--film); border-radius:6px; background:var(--white); }
+  .visit.done{ border-left-color:var(--ink-faint); opacity:.65; }
+  .visit.late{ border-left-color:var(--publish); }
+  .visit-main{ flex:1; min-width:0; font-size:12.5px; }
+  .visit-main .reg-faint{ margin-top:2px; }
+  .visit input[type=date]{ border:1px solid var(--line); border-radius:4px; padding:4px 6px; font-family:inherit; font-size:11.5px; }
+  .visit .del{ all:unset; cursor:pointer; color:var(--ink-faint); padding:0 4px; }
+  .visit .del:hover{ color:var(--red); }
+  td.visit-cell{ white-space:nowrap; }
+  .visit-date{ display:inline-flex; align-items:center; gap:6px; }
+  .visit-date input[type=date]{ border:1px solid var(--line); border-radius:4px; padding:3px 5px; font-family:inherit; font-size:11.5px; background:var(--white); }
+  table.outreach td.visit-cell .visit-date input[type=date]{ border:1px solid var(--line) !important; border-radius:4px !important; padding:4px 6px !important; color:var(--ink) !important; background:var(--white) !important; width:auto !important; min-width:118px; font-size:11.5px !important; }
+  table.outreach td.visit-cell .visit-date input[type=date][value=""]{ color:var(--ink-soft) !important; border-style:dashed !important; }
+  @media (max-width:720px){ .vweek{ flex-direction:column; gap:6px; } .vweek-label{ width:auto; } }
   .reg-move{ all:unset; cursor:pointer; margin-top:7px; font-size:10.5px; color:var(--ink-faint); text-decoration:underline; text-underline-offset:2px; white-space:nowrap; }
   .reg-move:hover{ color:var(--ink); }
   .gpt-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
@@ -1139,8 +1197,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-k';
-const APP_BUILD = 202612042100; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '04.12-p';
+const APP_BUILD = 202612050200; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -1739,7 +1797,7 @@ function isTyping(){
   const a = document.activeElement;
   if(a && a!==document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
   // a dialog with unsaved picks is open: wait, the new data shows once it closes
-  return !!document.querySelector('#edit-modal-overlay, #idea-edit-modal-overlay, #split-overlay, #signoff-overlay, #pc-overlay, #rn-overlay');
+  return !!document.querySelector('#edit-modal-overlay, #idea-edit-modal-overlay, #split-overlay, #signoff-overlay, #pc-overlay, #rn-overlay, #visit-overlay');
 }
 function softRender(){ if(isTyping()){ pendingRender = true; renderSyncFoot(); } else { pendingRender = false; render(); } }
 document.addEventListener('focusout', ()=>{ setTimeout(()=>{ if(pendingRender && !isTyping()){ pendingRender = false; render(); } }, 120); });
@@ -5364,6 +5422,258 @@ function applyTableFilter(b){
   if(srch) srch.classList.toggle('on', !!getTF(b).q);
 }
 
+/* ================= Bank of Places › visit plan: one place a week, each one a Discovery video with the visit as its Film date ================= */
+let visitPlanFor = null;   // { placeId, date }
+let visitWeeks = 8;
+function placeCol(re){ return bankCols('places').find(c=>re.test(c.title||'') || re.test(c.id||'')); }
+function placeVal(r, re){ const c = placeCol(re); return c ? String(r[c.id]||'').trim() : ''; }
+function visitPlaceName(r){ return String(r.name || '').trim() || 'Untitled place'; }
+function placeVisits(){
+  const out = [];
+  VIDEO_SERIES.forEach(([k])=>(state.tasks['video-'+k]||[]).forEach(t=>{
+    if(!t.placeId) return;
+    const r = (state.places||[]).find(p=>p.id===t.placeId);
+    out.push({ k:'video-'+k, t, r, date:t.filmDue || '' });
+  }));
+  return out.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+}
+function visitForPlace(id){ return placeVisits().find(v=>v.r && v.r.id===id && v.t.status!=='done' && !v.t.filmDone) || placeVisits().filter(v=>v.r && v.r.id===id).pop() || null; }
+function isVisited(r){ return /^visited$/i.test(placeVal(r, /status/i)); }
+function weekStartOf(d){ return isoWeekStart(new Date(d+'T12:00:00')); }
+function firstFreeWeek(){
+  const taken = new Set(placeVisits().filter(v=>v.date).map(v=>weekStartOf(v.date)));
+  let w = isoWeekStart(new Date());
+  for(let i=0;i<104;i++){ if(!taken.has(w)) return w; w = isoAdd(w,7); }
+  return isoWeekStart(new Date());
+}
+function defaultVisitDay(weekStart){
+  // Saturday of that week; if that's already past, tomorrow
+  const sat = isoAdd(weekStart, 5);
+  return sat >= todayStr() ? sat : ymd(addDays(1));
+}
+function planVisit(placeId, date, quiet, extra){
+  const r = (state.places||[]).find(p=>p.id===placeId); if(!r) return null;
+  const k = 'video-discovery'; if(!state.tasks[k]) state.tasks[k] = [];
+  const type = placeVal(r, /^type$/i), city = placeVal(r, /city/i), insta = String(r.instagram||'').trim(), notes = placeVal(r, /note/i);
+  const t = { id:uid(), title:`${seriesPrefix('discovery')}${visitPlaceName(r)}`, status:'backlog', priority:'med', rank:nextRank(k), assignee:'', filmDue:date, editDue:'', due:'',
+    notes:[`Visit ${visitPlaceName(r)}${type?` (${type.toLowerCase()})`:''}${city?` in ${city}`:''}.`, notes?`Notes: ${notes}.`:'', insta, 'From Bank of Places.'].filter(Boolean).join(' '),
+    placeId:r.id };
+  if(extra){
+    if(extra.assignee) t.assignee = extra.assignee;
+    if(extra.priority) t.priority = extra.priority;
+    if(extra.note && extra.note.trim()) t.notes = extra.note.trim() + ' ' + t.notes;
+  }
+  state.tasks[k].push(t);
+  if(!quiet){ save(); render(); }
+  return t;
+}
+function openVisitPlan(placeId){
+  visitPlanFor = { placeId, date:'', assignee:'', priority:'med', note:'' };   // the day is optional
+  render();
+  setTimeout(()=>{ const n = document.getElementById('visit-note'); if(n) n.focus(); }, 30);
+}
+function closeVisitPlan(){ visitPlanFor = null; render(); }
+function confirmVisitPlan(){
+  const v = visitPlanFor; if(!v) return;
+  if(v.date && !/^\d{4}-\d{2}-\d{2}$/.test(v.date)){ alert('That day isn’t a valid date. Clear it or pick another.'); return; }
+  const before = clone(state);
+  const t = planVisit(v.placeId, v.date||'', true, v);
+  visitPlanFor = null; save(); render();
+  if(t) toastUndo(v.date ? `Added · ${fmtDate(v.date)} · “${t.title}” in Discovery` : `Added with no day yet · “${t.title}” in Discovery`, before);
+}
+function pickVisitForWeek(weekStart, placeId){
+  if(!placeId) return;
+  const before = clone(state);
+  const t = planVisit(placeId, defaultVisitDay(weekStart), true);
+  save(); render();
+  if(t) toastUndo(`Visit planned · week of ${fmtDate(weekStart)}`, before);
+}
+function moveVisit(k, id, date){
+  const t = findTask(k, id); if(!t) return;
+  if(date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  t.filmDue = date || ''; save(); render();
+}
+function removeVisit(k, id){
+  const t = findTask(k, id); if(!t) return;
+  if(!confirm(`Remove this visit? Its Discovery video “${t.title}” is deleted too.`)) return;
+  const before = clone(state);
+  state.tasks[k] = state.tasks[k].filter(x=>x.id!==id);
+  save(); render(); toastUndo('Visit removed', before);
+}
+// the places you can see in the table right now (after search and filters), not visited and not planned yet
+function visibleUnplannedPlaces(){
+  const shown = new Set([...document.querySelectorAll('table.places tbody tr[data-bankrow]')].filter(tr=>tr.style.display!=='none').map(tr=>tr.getAttribute('data-bankrow')));
+  const planned = new Set(placeVisits().filter(v=>v.t.status!=='done').map(v=>v.r && v.r.id));
+  return (state.places||[]).filter(r=>shown.has(r.id) && !planned.has(r.id) && !isVisited(r));
+}
+function fillVisitWeeks(){
+  const list = visibleUnplannedPlaces();
+  const taken = new Set(placeVisits().filter(v=>v.date).map(v=>weekStartOf(v.date)));
+  const weeks = []; let w = isoWeekStart(new Date());
+  for(let i=0;i<visitWeeks;i++){ if(!taken.has(w)) weeks.push(w); w = isoAdd(w,7); }
+  const n = Math.min(weeks.length, list.length);
+  if(!n){ alert(list.length ? 'Every week in view already has a visit.' : 'No places to add: the table shows none that are unplanned and not visited. Change the filters below the plan.'); return; }
+  if(!confirm(`Plan ${n} visit${n===1?'':'s'}, one a week, from the ${list.length} place${list.length===1?'':'s'} shown in the table (in table order)?`)) return;
+  const before = clone(state);
+  for(let i=0;i<n;i++) planVisit(list[i].id, defaultVisitDay(weeks[i]), true);
+  save(); render(); toastUndo(`Planned ${n} visit${n===1?'':'s'} · added to Discovery`, before);
+}
+// a visit whose Film date is ticked (or whose video is done) marks the place Visited
+function syncPlaceVisits(){
+  let changed = false;
+  const stCol = placeCol(/status/i);
+  if(!stCol) return false;
+  placeVisits().forEach(v=>{
+    if(!v.r || v.t.placeMarked) return;
+    if(v.t.filmDone || v.t.status==='done'){
+      v.t.placeMarked = true;
+      if(!/^visited$/i.test(String(v.r[stCol.id]||''))){
+        const opt = (stCol.options||[]).find(o=>/^visited$/i.test(o)) || 'Visited';
+        v.r[stCol.id] = opt;
+      }
+      changed = true;
+    }
+  });
+  return changed;
+}
+let placesView = (()=>{ try{ return localStorage.getItem('leguideline-places-view') || 'table'; }catch(e){ return 'table'; } })();
+let visitMonthOffset = 0;
+let visitDragKind = null;
+function setPlacesView(v){ placesView = v; try{ localStorage.setItem('leguideline-places-view', v); }catch(e){} render(); }
+function visitDrop(ev, day){
+  ev.preventDefault(); ev.currentTarget.classList.remove('over');
+  const data = ev.dataTransfer.getData('text/plain') || '';
+  if(data.startsWith('place:')){
+    const before = clone(state); const t = planVisit(data.slice(6), day, true); save(); render();
+    if(t) toastUndo(`Added to the calendar · ${fmtDate(day)} · “${t.title}” in Discovery`, before);
+  } else if(data.startsWith('visit:')){
+    const [, k, id] = data.split(':'); moveVisit(k, id, day);
+  }
+}
+function applyVisitFilter(){
+  const q = (document.getElementById('vf-q')||{}).value || '';
+  const city = (document.getElementById('vf-city')||{}).value || '';
+  const type = (document.getElementById('vf-type')||{}).value || '';
+  let n = 0;
+  document.querySelectorAll('.vplace[data-hay]').forEach(el=>{
+    const ok = (!q || el.dataset.hay.includes(q.toLowerCase())) && (!city || el.dataset.city===city) && (!type || el.dataset.type===type);
+    el.style.display = ok ? '' : 'none'; if(ok) n++;
+  });
+  const c = document.getElementById('vf-count'); if(c) c.textContent = n;
+}
+function visitCalendar(){
+  const t0 = todayStr();
+  const ms = monthStartIso(visitMonthOffset), me = monthEndIso(ms);
+  const monthName = new Date(ms+'T12:00:00').toLocaleDateString(undefined,{ month:'long', year:'numeric' });
+  const visits = placeVisits();
+  let d = isoWeekStart(new Date(ms+'T12:00:00'));
+  const weeks = [];
+  while(d <= me){ weeks.push(d); d = isoAdd(d,7); }
+  const chip = v=>{
+    const done = v.t.filmDone || v.t.status==='done';
+    const late = !done && v.date < t0;
+    return `<div class="vchip ${done?'done':''} ${late?'late':''}" draggable="${done?'false':'true'}" ondragstart="event.dataTransfer.setData('text/plain','visit:${v.k}:${v.t.id}')" onclick="startEditTask('${v.k}','${v.t.id}')" title="${escapeHtml(v.t.title)} · ${done?'visited':late?'day passed, tick Film once you’ve been':'click to open, drag to move'}">
+      <span>${done?'✓ ':''}${escapeHtml(v.r ? visitPlaceName(v.r) : v.t.title)}</span>
+      ${done?'':`<button class="vchip-x" onclick="event.stopPropagation(); removeVisit('${v.k}','${v.t.id}')" aria-label="Remove">✕</button>`}
+    </div>`;
+  };
+  const grid = weeks.map(w=>{
+    const wv = visits.filter(v=>v.date && v.date>=w && v.date<=isoAdd(w,6));
+    return `<div class="vcal-week ${wv.length?'has':''}">
+      <div class="vcal-wk" title="${wv.length?wv.length+' visit'+(wv.length===1?'':'s')+' this week':'No visit this week yet'}">${wv.length?'●':'○'}</div>
+      ${[0,1,2,3,4,5,6].map(i=>{
+        const day = isoAdd(w,i);
+        const inM = day>=ms && day<=me;
+        return `<div class="vcal-day ${inM?'':'out'} ${day===t0?'today':''} ${day<t0?'past':''}" ondragover="event.preventDefault(); this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="visitDrop(event,'${day}')">
+          <div class="vcal-num">${new Date(day+'T12:00:00').getDate()}</div>
+          ${visits.filter(v=>v.date===day).map(chip).join('')}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  const planned = new Set(visits.filter(v=>v.t.status!=='done' && !v.t.filmDone).map(v=>v.r && v.r.id));
+  const pool = (state.places||[]).filter(r=>!planned.has(r.id) && !isVisited(r)).sort((a,b)=>visitPlaceName(a).localeCompare(visitPlaceName(b)));
+  const uniq = re=>[...new Set((state.places||[]).map(r=>placeVal(r, re)).filter(Boolean))].sort();
+  const cities = uniq(/city/i), types = uniq(/^type$/i);
+  const items = pool.map(r=>{
+    const ty = placeVal(r,/^type$/i), ci = placeVal(r,/city/i), no = placeVal(r,/note/i);
+    return `<div class="vplace" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','place:${r.id}')" data-hay="${escapeHtml([visitPlaceName(r),ty,ci,no].join(' ').toLowerCase())}" data-city="${escapeHtml(ci)}" data-type="${escapeHtml(ty)}" title="Drag onto a day">
+      <b>${escapeHtml(visitPlaceName(r))}</b><span>${escapeHtml([ty,ci,no].filter(Boolean).join(' · '))}</span>
+    </div>`;
+  }).join('') || `<div class="reg-faint" style="padding:8px 2px;">Every place is visited or planned.</div>`;
+  const inMonth = visits.filter(v=>v.date>=ms && v.date<=me).length;
+  const undatedV = visits.filter(v=>!v.date && v.t.status!=='done' && !v.t.filmDone);
+  return `<div class="vcal-wrap">
+    <div class="card vcal-card">
+      <div class="pub-head">
+        <div><h2>${monthName}</h2><div class="pub-sub">${inMonth} visit${inMonth===1?'':'s'} this month · ● a week with a visit, ○ a week without one</div></div>
+        <div class="pub-nav">
+          <button onclick="visitMonthOffset--; render();" aria-label="Previous month">‹</button>
+          <button class="pub-now" onclick="visitMonthOffset=0; render();">This month</button>
+          <button onclick="visitMonthOffset++; render();" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div class="vcal-head"><span></span>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div>
+      ${grid}
+      <p class="reg-faint" style="margin:10px 0 0;">Drag a place from the list onto a day, or add it from its row in the table, with or without a day. Each visit becomes a Discovery video (“${escapeHtml(seriesPrefix('discovery'))}Name”) with that day as its Film date, so it shows on the Overview. Drag a visit to move it, click it to open the video, tick Film once you’ve been and the place is marked Visited.</p>
+    </div>
+    <div class="card vplaces">
+      ${undatedV.length ? `<h2>No day yet <span class="reg-faint">${undatedV.length}</span></h2>
+      <div class="vplace-list" style="margin:8px 0 16px; max-height:none">${undatedV.map(v=>`<div class="vplace vundated" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','visit:${v.k}:${v.t.id}')" title="Drag onto a day">
+        <b>${escapeHtml(v.r ? visitPlaceName(v.r) : v.t.title)}</b><span>Added · drag onto a day <button class="vchip-x" style="opacity:1" onclick="removeVisit('${v.k}','${v.t.id}')" aria-label="Remove">✕</button></span></div>`).join('')}</div>` : ''}
+      <h2>Places to visit <span class="reg-faint" id="vf-count">${pool.length}</span></h2>
+      <input type="search" id="vf-q" placeholder="Search" oninput="applyVisitFilter()">
+      <div class="vf-row">
+        <select id="vf-city" onchange="applyVisitFilter()"><option value="">Any city</option>${cities.map(c=>`<option>${escapeHtml(c)}</option>`).join('')}</select>
+        <select id="vf-type" onchange="applyVisitFilter()"><option value="">Any type</option>${types.map(c=>`<option>${escapeHtml(c)}</option>`).join('')}</select>
+      </div>
+      <div class="vplace-list">${items}</div>
+    </div>
+  </div>`;
+}
+function renderVisitPlanModal(){
+  if(!visitPlanFor) return '';
+  const v = visitPlanFor;
+  const r = (state.places||[]).find(p=>p.id===v.placeId); if(!r){ visitPlanFor = null; return ''; }
+  const sug = defaultVisitDay(firstFreeWeek());
+  const clash = v.date ? placeVisits().filter(x=>x.date && weekStartOf(x.date)===weekStartOf(v.date) && x.t.status!=='done') : [];
+  const ty = placeVal(r,/^type$/i), ci = placeVal(r,/city/i);
+  return `<div class="modal-overlay" id="visit-overlay" onclick="if(event.target===this) closeVisitPlan()">
+    <div class="modal-box" style="max-width:500px;">
+      <h2>Add to visit</h2>
+      <p class="dump-sub"><b>${escapeHtml(visitPlaceName(r))}</b>${ty?` · ${escapeHtml(ty)}`:''}${ci?` · ${escapeHtml(ci)}`:''}. Adds “${escapeHtml(seriesPrefix('discovery')+visitPlaceName(r))}” to Video Prod › Discovery. Everything below is optional.</p>
+      <label>Visit day <span style="text-transform:none; letter-spacing:0;">· optional</span></label>
+      <div class="gpt-row" style="margin-top:0">
+        <input type="date" id="visit-date" value="${v.date}" onchange="visitPlanFor.date=this.value; render();" style="flex:1">
+        ${v.date ? `<button type="button" class="btn-ghost" onclick="visitPlanFor.date=''; render();">No day yet</button>` : `<button type="button" class="btn-ghost" onclick="visitPlanFor.date='${sug}'; render();" title="The Saturday of the first week with no visit">Suggest ${fmtDate(sug)}</button>`}
+      </div>
+      <p class="reg-faint" style="margin:6px 0 0;">${v.date ? (clash.length ? `That week already has: ${clash.map(x=>escapeHtml(x.r?visitPlaceName(x.r):x.t.title)).join(', ')}.` : 'It becomes the video’s Film date, so it shows on the Overview.') : 'With no day, it waits in “No day yet” beside the calendar until you drag it onto a day.'}</p>
+      <div class="row">
+        <div><label>Assigned to</label><select data-prev="${escapeHtml(v.assignee)}" onchange="personPick(this); if(this.value!=='__add') visitPlanFor.assignee=this.value">${personOptions(v.assignee)}</select></div>
+        <div><label>Priority</label><select onchange="visitPlanFor.priority=this.value">
+          <option value="high" ${v.priority==='high'?'selected':''}>High priority</option>
+          <option value="med" ${v.priority==='med'?'selected':''}>Medium priority</option>
+          <option value="low" ${v.priority==='low'?'selected':''}>Low priority</option></select></div>
+      </div>
+      <label>Note</label>
+      <textarea id="visit-note" class="reg-small" placeholder="What to look at, who to ask for, what to order…" oninput="visitPlanFor.note=this.value">${escapeHtml(v.note||'')}</textarea>
+      <div class="actions">
+        <button class="btn-ghost" onclick="closeVisitPlan()">Cancel</button>
+        <button class="btn-solid" onclick="confirmVisitPlan()">Add</button>
+      </div>
+    </div>
+  </div>`;
+}
+function v_date(d){ return d; }
+function monthDiff(d){ const a = new Date(monthStartIso(0)+'T12:00:00'), b = new Date(d+'T12:00:00'); return (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth()); }
+function visitCell(r){
+  const v = visitForPlace(r.id);
+  // a planned visit: set or change its day right here (it's the Discovery video's Film date)
+  if(v && !(v.t.filmDone || v.t.status==='done')) return `<span class="visit-date"><input type="date" value="${v.date||''}" onchange="moveVisit('${v.k}','${v.t.id}',this.value)" title="Visit day (the video's Film date)" aria-label="Visit day"></span>`;
+  if(v && (v.t.filmDone || v.t.status==='done')) return `<span class="reg-faint">✓ ${v.date?fmtDate(v.date):'visited'}</span>`;
+  if(isVisited(r)) return `<span class="reg-faint">Visited · </span><button class="reg-move" style="margin:0" onclick="openVisitPlan('${r.id}')">add again</button>`;
+  return `<button class="reg-sign" onclick="openVisitPlan('${r.id}')" title="Add this place to the visit calendar">${icon('<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>')} Add</button>`;
+}
 function bankView(b){
   const B = BANKS[b];
   const rows = bankRows(b);
@@ -5371,6 +5681,7 @@ function bankView(b){
   const body = rows.length ? rows.map(r=>`
     <tr data-bankrow="${r.id}">
       ${cols.map(c=>`<td>${bankCell(b,r,c)}</td>`).join('')}
+      ${b==='places'?`<td class="visit-cell">${visitCell(r)}</td>`:''}
       <td class="del-cell"><button class="del-row" data-delbank="${b}:${r.id}">✕</button></td>
     </tr>`).join('') + noMatchRow(cols.length+1) : `<tr><td colspan="${cols.length+1}" class="empty-block">${B.empty}</td></tr>`;
 
@@ -5383,19 +5694,24 @@ function bankView(b){
       <div class="stream-tagline">${B.tagline}</div>
     </div>
     <div class="board-head">
-      <span></span>
+      ${b==='places' ? `<div class="view-toggle">
+        <button class="${placesView!=='calendar'?'on':''}" onclick="setPlacesView('table')">${icon('<path d="M4 6h16M4 12h16M4 18h16"/>')}Table</button>
+        <button class="${placesView==='calendar'?'on':''}" onclick="setPlacesView('calendar')">${icon('<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/>')}Calendar</button>
+      </div>` : '<span></span>'}
       <div class="board-actions">
         <button class="add-btn" onclick="addBankRow('${b}')">${B.add}</button>
       </div>
     </div>
+    ${b==='places' && placesView==='calendar' ? visitCalendar() : `
     ${tableFilterBar(b)}
     <div class="table-scroll"><table class="outreach places" data-resize-id="${b}" data-filter-bank="${b}">
       <thead><tr>
         ${cols.map(c=>bankTh(b, c)).join('')}
+        ${b==='places'?`<th data-col="visit" data-noresize="1" style="width:170px">Visit</th>`:''}
         <th class="del-cell" data-col="add" data-noresize="1"><button class="pcol-add" onclick="openBankCol('${b}',null)" title="Add column">＋</button></th>
       </tr></thead>
       <tbody>${body}</tbody>
-    </table></div>
+    </table></div>`}
   `;
 }
 
@@ -5719,7 +6035,7 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
-  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(), f = dropLocationFromNames(), g = syncRegisterWithBoard(), h = syncReadingFromConcepts(); if(a || b || c || d || e || f || g || h) save(); }
+  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(), f = dropLocationFromNames(), g = syncRegisterWithBoard(), h = syncReadingFromConcepts(), i = syncPlaceVisits(); if(a || b || c || d || e || f || g || h || i) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
   root.style.padding = '0'; root.style.color = '';
@@ -5745,6 +6061,7 @@ function render(){
     ${renderSignoffModal()}
     ${renderSplitModal()}
     ${renderRenameModal()}
+    ${renderVisitPlanModal()}
   `;
   bindEvents();
   applyRegFilter();
