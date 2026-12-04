@@ -1133,8 +1133,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-a';
-const APP_BUILD = 202612041030; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '04.12-b';
+const APP_BUILD = 202612041100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -1286,6 +1286,19 @@ function repairSeriesCodes(){
     if(t.splitBase){ const b = fixSeriesCode(t.splitBase, k); if(b!==t.splitBase){ t.splitBase = b; changed = true; } }
   }));
   return changed;
+}
+// Publish on the card: ticking it marks the video Done (out on its platforms once publish day has come);
+// unticking opens it again in This week and clears the platforms ticked as out
+function togglePublish(taskKey, id){
+  const t = (state.tasks[taskKey]||[]).find(t=>t.id===id); if(!t) return;
+  const before = clone(state);
+  if(t.status==='done'){
+    t.status = 'thisweek'; t.postedOn = {}; keepInIdeas(t);
+    save(); render(); toastUndo(`Publish unticked · “${t.title}” is open again`, before);
+  } else {
+    t.status = 'done';
+    save(); render(); toastUndo(`Published · “${t.title}” moved to Done`, before);
+  }
 }
 function toggleMilestone(taskKey, id, doneKey){
   const t = (state.tasks[taskKey]||[]).find(t=>t.id===id); if(!t) return;
@@ -3381,7 +3394,7 @@ function taskCard(taskKey, t, isVideo, seriesLabel){
           const txt = `${m.label} · ${fmtDate(m.date)}`;
           return m.doneKey
             ? `<button class="ms-chip step-${m.label.toLowerCase()} ${m.done?'done':''} ${od?'overdue':''}" onclick="toggleMilestone('${taskKey}','${t.id}','${m.doneKey}')" title="${m.done?'Mark as not done':'Mark '+m.label.toLowerCase()+' as done'}">${txt}</button>`
-            : `<span class="ms-chip step-${m.label.toLowerCase()} ${m.done?'done':''} ${od?'overdue':''}" title="Done when the video is Done">${txt}</span>`;
+            : `<button class="ms-chip step-${m.label.toLowerCase()} ${m.done?'done':''} ${od?'overdue':''}" onclick="togglePublish('${taskKey}','${t.id}')" title="${m.done?'Mark as not published (opens the video again)':'Mark as published (moves the video to Done)'}">${txt}</button>`;
         }).join('')
         : (t.due?`<span class="due ${overdue?'overdue':''}">${overdue?'overdue · ':''}${fmtDate(t.due)}</span>`:'')}
       ${whoTag(t.assignee)}
