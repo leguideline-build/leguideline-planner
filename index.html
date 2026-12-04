@@ -1136,8 +1136,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-d';
-const APP_BUILD = 202612041400; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '04.12-g';
+const APP_BUILD = 202612041700; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -3665,7 +3665,7 @@ const REG_DIMS = [
   ['Navigation','How do we find experiences compatible with our own preferences?']
 ];
 const REG_PRIMARY = REG_DIMS.map(d=>d[0]).concat(['Cross-graph']);
-const REG_STATUS = ['Draft','Parked','Signed off','Existing','Short version done','Filmed','Published'];
+const REG_STATUS = ['Draft','Parked','Signed off','Short version done','Existing'];   // Existing = done (Filmed and Published were merged into it)
 const REG_SERIES = ["Olga's Theories", 'Building Le Guideline'];
 const REG_PERIODS = [
   { when:'June – July', focus:'Identity', dims:['Identity'] },
@@ -3737,12 +3737,12 @@ function seedRegister(){
     regSeed('N11','Taste as metadata','Navigation','Language','Draft','Rosch, Barsalou, Bowker & Star; venue attributes, prototype and contexts; preference as revisable evidence. Practical counterpart to N03 and N04.','Rosch; Barsalou; Bowker & Star','O Velho Eurico, Prado and CURA','Structured experiential distinctions can support contextual discovery.','A revisable ontology may support compatibility rather than universal ranking.','E19,E21,N03,N04,N06', { series:'Building Le Guideline' }),
     regSeed('N12',"Instagram isn't the product",'Navigation','Desire','Draft','Inspiration → structured knowledge → matched choice → route. Product transition.','Product thesis; no single theoretical source','Instagram saved folder versus structured discovery and routes','Inspiration and actionable knowledge serve different purposes.','Editorial inspiration can become navigable through structured knowledge and contextual matching.','E15,E20,N11', { series:'Building Le Guideline' }),
 
-    regSeed('E01','Semantic Collider','Language','Navigation','Published','Aug 2; prior analytics recorded. Analogies using shared references.','Conceptual blending / analogy','Cross-domain restaurant comparisons','Shared references help communicate unfamiliar experiences.','Analogies may support discovery through meaningful relationships.','N02'),
+    regSeed('E01','Semantic Collider','Language','Navigation','Existing','Aug 2; prior analytics recorded. Analogies using shared references.','Conceptual blending / analogy','Cross-domain restaurant comparisons','Shared references help communicate unfamiliar experiences.','Analogies may support discovery through meaningful relationships.','N02'),
     regSeed('E02','Lakoff & Johnson / Metonymy (La Joya Cantina)','Language','Perception','Existing','Reel exists; publication to confirm. One diagnostic feature stands for the whole.','Lakoff & Johnson, metonymy','La Joya Cantina','One diagnostic feature can stand for a whole experience.','Salient features may help retrieval and recognition.','E17,N02'),
-    regSeed('E03','Your bad breakfast is not my bad breakfast','Judgement','Navigation','Filmed','Recording confirmed. Expectation-disconfirmation; consensus vs compatibility.','Expectation-disconfirmation','Breakfast and ratings','Disappointment depends partly on expectations.','Compatibility may be more useful than consensus.','N04,N08'),
-    regSeed('E04','Kant, hold my hand','Judgement','Perception','Published','An actual comment on the Reel was discussed. Agreeable, beautiful, good applied to restaurant criticism.','Kant','Restaurant criticism','Agreeable, beautiful and good are distinct judgements.','Separating judgements may clarify criticism.','N05,N10'),
+    regSeed('E03','Your bad breakfast is not my bad breakfast','Judgement','Navigation','Existing','Recording confirmed. Expectation-disconfirmation; consensus vs compatibility.','Expectation-disconfirmation','Breakfast and ratings','Disappointment depends partly on expectations.','Compatibility may be more useful than consensus.','N04,N08'),
+    regSeed('E04','Kant, hold my hand','Judgement','Perception','Existing','An actual comment on the Reel was discussed. Agreeable, beautiful, good applied to restaurant criticism.','Kant','Restaurant criticism','Agreeable, beautiful and good are distinct judgements.','Separating judgements may clarify criticism.','N05,N10'),
     regSeed('E05','A carrot, not caviar — short','Desire','Perception','Short version done','Short version reported done; the longer treatment is N07.','Luxury and value; further reading N07','Carrot versus caviar','Prestige and culinary value need not coincide.','Craft may constitute luxury.','N07'),
-    regSeed('E06','Good taste is pattern recognition','Perception','Identity','Published','Published (prior planner). Verify current portfolio if needed.','Pattern recognition','Taste across experiences','Recognising patterns can support appreciation.','Perceptual learning may change taste.','N05'),
+    regSeed('E06','Good taste is pattern recognition','Perception','Identity','Existing','Published (prior planner). Verify current portfolio if needed.','Pattern recognition','Taste across experiences','Recognising patterns can support appreciation.','Perceptual learning may change taste.','N05'),
     regSeed('E07','Bad cook. Good taster.','Identity','Judgement','Existing','Creation vs appreciation.','Creation versus appreciation','Bad cook, good taster','Making and appreciating require different abilities.','Appreciation can be cultivated independently.','N05'),
     regSeed('E08','Good taste can be boring','Identity','Perception','Existing','Predictability vs individuality.','Taste and individuality','Predictable good taste','Recognised good taste may become formulaic.','Individuality may require departures from convention.','N09'),
     regSeed('E09','Restaurants as wardrobe / personal style','Identity','Language','Existing','Experiences as self-expression.','Personal style','Restaurants as wardrobe','Choices can express identity.','Experiential preferences may resemble personal style.','N06'),
@@ -3757,7 +3757,7 @@ function seedRegister(){
     regSeed('E18','Maps as wardrobe / geography vs topology','Navigation','Identity','Existing','Experiential relationships beyond distance.','Experiential topology','Maps as wardrobe','Experiential proximity differs from geographic proximity.','Preference-based relationships may support navigation.','N11'),
     regSeed('E19','Catalogue before recommendation / editorial reasoning layer','Navigation','Language','Existing','Prototype fit, evidence, comparative memory, editorial hypothesis.','Editorial ontology','Catalogue before recommendation','Recommendations need structured comparative knowledge.','Evidence-based editorial reasoning may support discovery.','N11'),
     regSeed('E20',"Saved posts aren't knowledge",'Navigation','Desire','Existing','Inspiration versus usable knowledge.','Inspiration versus knowledge','Saved posts','A collection of saved posts is not necessarily usable knowledge.','Structure can make inspiration actionable.','N12'),
-    regSeed('E21','How Italian is your Italian restaurant?','Language','Navigation','Filmed','Completed (confirmed); publication unverified. Rosch; prototypes and graded category membership. Cross-link N03.','Eleanor Rosch, prototypes','How Italian is your Italian restaurant?','Category membership can be graded.','Typicality can help describe differences within a category.','N03,N11')
+    regSeed('E21','How Italian is your Italian restaurant?','Language','Navigation','Existing','Completed (confirmed); publication unverified. Rosch; prototypes and graded category membership. Cross-link N03.','Eleanor Rosch, prototypes','How Italian is your Italian restaurant?','Category membership can be graded.','Typicality can help describe differences within a category.','N03,N11')
   ];
   const decisions = [
     'Publish the retrospective (N01) as a bridge, with clips already available.',
@@ -3790,6 +3790,9 @@ function seedRegister(){
 function ensureRegister(){
   if(!state.register || typeof state.register!=='object') state.register = seedRegister();
   const R = state.register;
+  // "Existing" was merged into Filmed
+  // one "done" status: Filmed and Published become Existing
+  (R.entries||[]).forEach(e=>{ if(e && (e.status==='Filmed' || e.status==='Published')){ const was = e.status; e.status = 'Existing'; e.log = Array.isArray(e.log) ? e.log : []; if(!e.log.some(l=>l.id==='done2ex-'+e.id)) e.log.push({ id:'done2ex-'+e.id, date:todayStr(), t:Date.now(), text:`Status: ${was} → Existing (Existing now means done)` }); } });
   ['entries','decisions','reading','journal'].forEach(k=>{ if(!Array.isArray(R[k])) R[k] = []; });
   R.entries.forEach(e=>{
     if(!Array.isArray(e.secondary)) e.secondary = e.secondary ? [e.secondary] : [];
@@ -3816,18 +3819,23 @@ function setRegBatch(id, b){
   save(); render();
   setTimeout(()=>{ const tr = document.querySelector(`tr[data-regid="${id}"]`); if(tr){ tr.scrollIntoView({ behavior:'smooth', block:'center' }); tr.classList.add('flash'); setTimeout(()=>tr.classList.remove('flash'), 2400); } }, 30);
 }
-// a signed-off concept whose video is Done on the board moves to Existing material, marked Published (once per video)
+// a signed-off concept whose video is marked done (moved to Done, Publish ticked, or every platform out)
+// becomes Existing and moves to the Existing material group. It happens each time the video goes to done,
+// so a concept you move back by hand stays put while its video stays done.
 function syncRegisterWithBoard(){
   if(!state.register) return false;
   let changed = false;
   state.register.entries.forEach(e=>{
     const L = regLinked(e);
-    if(!L || L.t.status!=='done' || e.doneSyncedFor===L.t.id) return;
-    e.doneSyncedFor = L.t.id;
-    if(regBatch(e)!=='existing') e.batch = 'existing';
-    if(e.status!=='Published'){ e.statusBefore = e.status; e.status = 'Published'; }
-    regLog(e, `Video done on the board · now Published, in Existing material`);
-    changed = true;
+    const done = !!(L && L.t.status==='done');
+    const seen = !!e.videoDoneSeen;
+    if(done && !seen){
+      if(regBatch(e)!=='existing') e.batch = 'existing';
+      if(e.status!=='Existing'){ e.statusBefore = e.status; e.status = 'Existing'; }
+      regLog(e, 'Video marked done · now Existing, in Existing material');
+      changed = true;
+    }
+    if(done!==seen){ e.videoDoneSeen = done; changed = true; }
   });
   return changed;
 }
@@ -3841,10 +3849,11 @@ function videoTaskById(id){
   return null;
 }
 function regLinked(e){ return e && e.signedOff && e.signedOff.taskId ? videoTaskById(e.signedOff.taskId) : null; }
-function regCanSign(e){ return !regLinked(e) && !['Published','Filmed'].includes(e.status); }
+// no Sign off for anything done or in the Existing material group
+function regCanSign(e){ return !regLinked(e) && e.status!=='Existing' && regBatch(e)!=='existing'; }
 function regToSign(){ return regEntries().filter(e=>e.status==='Draft' && !regLinked(e)).length; }
 function regLog(e, text){ e.log = e.log || []; e.log.push({ id:uid(), date:todayStr(), t:Date.now(), text }); }
-function regStatusCls(s){ return ({ 'Draft':'s-draft','Parked':'s-parked','Signed off':'s-signed','Filmed':'s-filmed','Published':'s-published','Existing':'s-existing','Short version done':'s-short' })[s] || ''; }
+function regStatusCls(s){ return ({ 'Draft':'s-draft','Parked':'s-parked','Signed off':'s-signed','Existing':'s-published','Short version done':'s-short' })[s] || ''; }
 function regStatusPill(s){ return `<span class="reg-status ${regStatusCls(s)}">${escapeHtml(s||'—')}</span>`; }
 function regDimTags(e){ return `<div class="reg-dimtags"><span class="dim-tag">${escapeHtml(e.primary||'—')}</span>${(e.secondary||[]).map(s=>`<span class="dim-tag sec">${escapeHtml(s)}</span>`).join('')}</div>`; }
 function regBoardLabel(L){
@@ -3871,7 +3880,7 @@ function clearRegFilter(){ regFilter = { dim:'', status:'', batch:'', series:'',
 function regPasses(e){
   const f = regFilter;
   if(f.dim && e.primary!==f.dim && !(e.secondary||[]).includes(f.dim)) return false;
-  if(f.status==='__open'){ if(!(regCanSign(e) && ['Draft','Parked','Short version done','Existing'].includes(e.status))) return false; }
+  if(f.status==='__open'){ if(!(regCanSign(e) && ['Draft','Parked','Short version done'].includes(e.status))) return false; }
   else if(f.status==='__board'){ if(!regLinked(e)) return false; }
   else if(f.status && e.status!==f.status) return false;
   if(f.batch && regBatch(e)!==f.batch) return false;
@@ -4237,7 +4246,7 @@ function renderRegModal(){
   const versions = (d.versions||[]).length ? `<details class="reg-versions"><summary>${d.versions.length} earlier version${d.versions.length===1?'':'s'} of the script</summary>
       ${d.versions.map((v,i)=>`<div class="reg-version"><b>${fmtDate(v.date)}</b><span>${escapeHtml((v.script||'').trim().split('\n')[0])}</span><button class="link-btn" onclick="restoreRegVersion(${i})">Use this one</button></div>`).join('')}</details>` : '';
   const log = (d.log||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(l=>`<div class="reg-log-row"><span class="when">${fmtDate(l.date)}</span><div class="what">${escapeHtml(l.text)}</div></div>`).join('');
-  const canSign = saved ? regCanSign(saved) : !['Published','Filmed'].includes(d.status);
+  const canSign = saved ? regCanSign(saved) : (d.status!=='Existing' && regBatch(d)!=='existing');
   return `
   <div class="modal-overlay" id="reg-overlay" onclick="if(event.target===this) closeRegEntry()">
     <div class="modal-box reg-modal">
