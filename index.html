@@ -1030,6 +1030,59 @@
   .task .meta .reg-chip{ font-weight:700; }
   table.reg-table tr.flash td{ animation:regflash 2.4s ease; }
   .proj-tools{ display:flex; justify-content:flex-end; margin:-4px 0 10px; }
+  /* ==================== phone layout ==================== */
+  .of-toggle, .pcards, .vagenda{ display:none; }
+  .m-only{ display:none !important; }
+  .mwd{ display:none; }
+  @media (max-width:720px){
+    .m-only{ display:inline !important; }
+    .d-only{ display:none !important; }
+    /* Overview: filters fold behind one button */
+    .of-toggle{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-soft); padding:6px 12px; border:1px solid var(--line); border-radius:999px; margin:0 0 10px; }
+    .of-toggle svg{ width:14px; height:14px; }
+    .of-toggle.on{ color:var(--white); background:#2c20d0; border-color:#2c20d0; }
+    .filter-bar.ofb:not(.open){ display:none; }
+    /* Going live: no past empty days; empty days are one line */
+    .pub-day.past:not(.today):not(:has(.pub-post)){ display:none; }
+    .pub-day:not(:has(.pub-post)){ flex-direction:row; align-items:center; gap:12px; min-height:0; padding:8px 12px; }
+    .pub-day:not(:has(.pub-post)) .pub-day-head{ margin:0; gap:6px; }
+    .pub-day:not(:has(.pub-post)) .pub-empty{ margin:0; padding:0; }
+    .pub-mday:not(:has(.pub-post)):not(.today){ display:none !important; }
+    .pub-mday{ flex-direction:column; }
+    .mwd{ display:inline; font-weight:400; color:var(--ink-soft); }
+    .pub-keys{ gap:5px; }
+    .pub-legend{ margin-left:0; width:100%; }
+    .pub-head{ flex-direction:column; align-items:flex-start; gap:10px; }
+    .pub-controls{ flex-wrap:wrap; gap:8px; }
+    /* Bank of Places: cards instead of the wide table */
+    .table-scroll:has(table.places){ display:none; }
+    .table-scroll:has(table.places):has(+ .pcards.hide){ display:block; }
+    .pcards{ display:flex; flex-direction:column; gap:8px; }
+    .pcards.hide{ display:none; }
+    .pcard{ border:1px solid var(--line); border-radius:10px; padding:12px; background:var(--white); }
+    .pcard-top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+    .pcard-top b{ font-size:14px; }
+    .pcard-top a{ font-size:11.5px; color:var(--ink-soft); }
+    .pcard-meta{ font-size:12px; color:var(--ink-soft); margin-top:3px; }
+    .pcard-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; }
+    .pcard-st select{ border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-family:inherit; font-size:12px; background:var(--white); }
+    .pcard-visit .visit-date input[type=date]{ border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-family:inherit; font-size:12.5px; background:var(--white); min-width:140px; }
+    .pcard-visit .visit-date input[type=date][value=""]{ border-style:dashed; }
+    /* visit calendar: week list, tap to set days */
+    .vagenda{ display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+    .vag-head{ font-size:12px; font-weight:700; display:flex; gap:6px; align-items:center; }
+    .vag-head span{ color:var(--ink-faint); font-weight:400; width:12px; }
+    .vag-week.has .vag-head span{ color:var(--ink); }
+    .vag-item{ display:flex; align-items:center; gap:8px; margin:6px 0 0 18px; padding:7px 10px; border:1px solid var(--line); border-left:3px solid var(--film); border-radius:6px; background:var(--white); }
+    .vag-item.done{ border-left-color:var(--ink-faint); opacity:.65; }
+    .vag-item.late{ border-left-color:var(--publish); }
+    .vag-name{ all:unset; cursor:pointer; flex:1; min-width:0; font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .vag-item input[type=date], .vplace-date, .vplace-add input{ border:1px solid var(--line); border-radius:6px; padding:5px 6px; font-family:inherit; font-size:12px; background:var(--white); }
+    .vplaces{ position:static; }
+    .vplace{ cursor:default; }
+    .vplace-add{ display:flex !important; align-items:center; gap:8px; margin-top:6px; font-size:11.5px; color:var(--ink-soft); }
+    .vplace-list{ max-height:none; }
+  }
   /* Bank of Places › visit plan */
   .visit-card{ padding:18px 18px 16px; margin-bottom:18px; }
   .vcal-wrap{ display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:16px; align-items:start; }
@@ -1197,8 +1250,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-p';
-const APP_BUILD = 202612050200; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '04.12-q';
+const APP_BUILD = 202612050300; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -2079,6 +2132,7 @@ function linkVideoClosure(){
 // remembered on this device, so "Anyone → Olga" stays picked
 let overviewFilters = (()=>{ try{ return JSON.parse(localStorage.getItem('leguideline-ov-filters')||'{}') || {}; }catch(e){ return {}; } })();
 function keepOF(){ try{ localStorage.setItem('leguideline-ov-filters', JSON.stringify(overviewFilters)); }catch(e){} }
+let ofOpen = {};
 function getOF(scope){ return overviewFilters[scope] || (overviewFilters[scope] = { stream:'', series:'', priority:'', deadline:'', who:'', step:'' }); }
 function setOverviewFilter(scope, field, val){ getOF(scope)[field] = val; keepOF(); render(); }
 function clearOverviewFilter(scope){ overviewFilters[scope] = { stream:'', series:'', priority:'', deadline:'', who:'', step:'' }; keepOF(); render(); }
@@ -2105,7 +2159,10 @@ function passesOverview(it, scope){
 function overviewFilterBar(scope, withStream, withSeries, withStep){
   const f = getOF(scope);
   const sel = (field, label, opts)=>`<select class="${f[field]?'on':''}" onchange="setOverviewFilter('${scope}','${field}',this.value)" aria-label="${label}">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${f[field]===v?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
-  return `<div class="filter-bar">
+  const n = ['stream','series','step','priority','deadline','who'].filter(k=>f[k]).length;
+  // on a phone the filters fold behind one button
+  return `<button class="of-toggle ${n?'on':''}" onclick="ofOpen['${scope}']=!ofOpen['${scope}']; render();" aria-expanded="${!!ofOpen[scope]}">${icon('<path d="M4 6h16M7 12h10M10 18h4"/>')}Filters${n?` · ${n}`:''}</button>
+  <div class="filter-bar ofb ${ofOpen[scope]?'open':''}">
     ${withSeries ? sel('series','Series',[['','All series'], ...VIDEO_SERIES]) : ''}
     ${withStream ? sel('stream','Stream',[['','All streams'],['product','Product Development'],['content','Content'],['maintenance','Maintenance']]) : ''}
     ${withStep ? sel('step','Step',[['','Any step'],['Film','Film'],['Montage','Montage'],['Publish','Publish'],['__other','Not a video step']]) : ''}
@@ -3042,7 +3099,7 @@ function pubMonthGrid(r, all){
     const inM = c>=r.s && c<=r.e;
     const posts = all.filter(e=>e.date===c);
     return `<div class="pub-mday ${inM?'':'out'} ${c===t0?'today':''} ${c<t0?'past':''}" data-pubday="${c}">
-      <div class="pub-mnum">${new Date(c+'T12:00:00').getDate()}</div>
+      <div class="pub-mnum"><span class="mwd">${new Date(c+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})} </span>${new Date(c+'T12:00:00').getDate()}</div>
       ${posts.map(e=>pubPost(e, false, true)).join('')}
     </div>`;
   }).join('')}</div>`;
@@ -5414,6 +5471,7 @@ function applyTableFilter(b){
     const el = tr.querySelector('.n'); if(el) el.textContent = n;
   });
   const nm = table.querySelector('tr.no-match'); if(nm) nm.style.display = (total && !shown) ? '' : 'none';
+  if(b==='places') document.querySelectorAll('.pcard[data-pcard]').forEach(el=>{ const r = byId.get(el.getAttribute('data-pcard')); el.style.display = !r || rowPasses(b, r) ? '' : 'none'; });
   const B = BANKS[b];
   const cnt = document.getElementById('tcount-'+b);
   if(cnt) cnt.textContent = shown===total ? '' : `${shown} of ${total} ${B.many}`;
@@ -5599,10 +5657,22 @@ function visitCalendar(){
     const ty = placeVal(r,/^type$/i), ci = placeVal(r,/city/i), no = placeVal(r,/note/i);
     return `<div class="vplace" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','place:${r.id}')" data-hay="${escapeHtml([visitPlaceName(r),ty,ci,no].join(' ').toLowerCase())}" data-city="${escapeHtml(ci)}" data-type="${escapeHtml(ty)}" title="Drag onto a day">
       <b>${escapeHtml(visitPlaceName(r))}</b><span>${escapeHtml([ty,ci,no].filter(Boolean).join(' · '))}</span>
+      <label class="m-only vplace-add">Add on <input type="date" onchange="planVisitOn('${r.id}', this.value)" aria-label="Add on this day"></label>
     </div>`;
   }).join('') || `<div class="reg-faint" style="padding:8px 2px;">Every place is visited or planned.</div>`;
   const inMonth = visits.filter(v=>v.date>=ms && v.date<=me).length;
   const undatedV = visits.filter(v=>!v.date && v.t.status!=='done' && !v.t.filmDone);
+  // phone: a list of weeks instead of the grid (dragging doesn't work on touch)
+  const agenda = weeks.map(w=>{
+    const wv = visits.filter(v=>v.date && v.date>=w && v.date<=isoAdd(w,6));
+    return `<div class="vag-week ${wv.length?'has':''}"><div class="vag-head"><span>${wv.length?'●':'○'}</span>${fmtDate(w)} – ${fmtDate(isoAdd(w,6))}</div>
+      ${wv.length ? wv.map(v=>{ const done = v.t.filmDone || v.t.status==='done'; return `<div class="vag-item ${done?'done':''} ${!done && v.date<t0?'late':''}">
+        <button class="vag-name" onclick="startEditTask('${v.k}','${v.t.id}')">${done?'✓ ':''}${escapeHtml(v.r ? visitPlaceName(v.r) : v.t.title)}</button>
+        <input type="date" value="${v.date}" onchange="moveVisit('${v.k}','${v.t.id}',this.value)" ${done?'disabled':''} aria-label="Visit day">
+        ${done?'':`<button class="vchip-x" style="opacity:1" onclick="removeVisit('${v.k}','${v.t.id}')" aria-label="Remove">✕</button>`}
+      </div>`; }).join('') : `<div class="reg-faint" style="padding:2px 0 4px 18px;">No visit yet</div>`}
+    </div>`;
+  }).join('');
   return `<div class="vcal-wrap">
     <div class="card vcal-card">
       <div class="pub-head">
@@ -5613,14 +5683,16 @@ function visitCalendar(){
           <button onclick="visitMonthOffset++; render();" aria-label="Next month">›</button>
         </div>
       </div>
-      <div class="vcal-head"><span></span>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div>
-      ${grid}
-      <p class="reg-faint" style="margin:10px 0 0;">Drag a place from the list onto a day, or add it from its row in the table, with or without a day. Each visit becomes a Discovery video (“${escapeHtml(seriesPrefix('discovery'))}Name”) with that day as its Film date, so it shows on the Overview. Drag a visit to move it, click it to open the video, tick Film once you’ve been and the place is marked Visited.</p>
+      <div class="vagenda">${agenda}</div>
+      <div class="vcal-head d-only"><span></span>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div>
+      <div class="d-only">${grid}</div>
+      <p class="reg-faint m-only" style="margin:10px 0 0;">On a phone: pick a day next to a place below to add it, change a visit’s day in the list above, or tap a visit to open its video.</p>
+      <p class="reg-faint d-only" style="margin:10px 0 0;">Drag a place from the list onto a day, or add it from its row in the table, with or without a day. Each visit becomes a Discovery video (“${escapeHtml(seriesPrefix('discovery'))}Name”) with that day as its Film date, so it shows on the Overview. Drag a visit to move it, click it to open the video, tick Film once you’ve been and the place is marked Visited.</p>
     </div>
     <div class="card vplaces">
       ${undatedV.length ? `<h2>No day yet <span class="reg-faint">${undatedV.length}</span></h2>
       <div class="vplace-list" style="margin:8px 0 16px; max-height:none">${undatedV.map(v=>`<div class="vplace vundated" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','visit:${v.k}:${v.t.id}')" title="Drag onto a day">
-        <b>${escapeHtml(v.r ? visitPlaceName(v.r) : v.t.title)}</b><span>Added · drag onto a day <button class="vchip-x" style="opacity:1" onclick="removeVisit('${v.k}','${v.t.id}')" aria-label="Remove">✕</button></span></div>`).join('')}</div>` : ''}
+        <b>${escapeHtml(v.r ? visitPlaceName(v.r) : v.t.title)}</b><span>Added · <span class="d-only">drag onto a day</span><input class="m-only vplace-date" type="date" onchange="moveVisit('${v.k}','${v.t.id}',this.value)" aria-label="Visit day"> <button class="vchip-x" style="opacity:1" onclick="removeVisit('${v.k}','${v.t.id}')" aria-label="Remove">✕</button></span></div>`).join('')}</div>` : ''}
       <h2>Places to visit <span class="reg-faint" id="vf-count">${pool.length}</span></h2>
       <input type="search" id="vf-q" placeholder="Search" oninput="applyVisitFilter()">
       <div class="vf-row">
@@ -5665,6 +5737,26 @@ function renderVisitPlanModal(){
   </div>`;
 }
 function v_date(d){ return d; }
+let placesFullTable = false;
+// phone view of the places: one card each, with status and the visit day
+function placeCards(rows){
+  const st = placeCol(/status/i);
+  const cards = rows.map(r=>{
+    const ty = placeVal(r,/^type$/i), ci = placeVal(r,/city/i), no = placeVal(r,/note/i), insta = String(r.instagram||'').trim();
+    return `<div class="pcard" data-pcard="${r.id}">
+      <div class="pcard-top"><b>${escapeHtml(visitPlaceName(r))}</b>${/^https?:/i.test(insta)?`<a href="${escapeHtml(insta)}" target="_blank" rel="noopener">Instagram</a>`:''}</div>
+      ${ty||ci||no?`<div class="pcard-meta">${escapeHtml([ty,ci,no].filter(Boolean).join(' · '))}</div>`:''}
+      <div class="pcard-row">${st?`<span class="pcard-st">${bankCell('places', r, st)}</span>`:''}<span class="pcard-visit">${visitCell(r)}</span></div>
+    </div>`;
+  }).join('');
+  return `<div class="pcards ${placesFullTable?'hide':''}">${cards || '<div class="empty-block">No places yet.</div>'}
+    </div><button class="reg-move m-only" style="margin:12px 0 0" onclick="placesFullTable=!placesFullTable; render();">${placesFullTable?'Show as cards':'Show the full table'}</button>`;
+}
+function planVisitOn(placeId, date){
+  if(!date) return;
+  const before = clone(state); const t = planVisit(placeId, date, true); save(); render();
+  if(t) toastUndo(`Added · ${fmtDate(date)} · “${t.title}” in Discovery`, before);
+}
 function monthDiff(d){ const a = new Date(monthStartIso(0)+'T12:00:00'), b = new Date(d+'T12:00:00'); return (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth()); }
 function visitCell(r){
   const v = visitForPlace(r.id);
@@ -5711,7 +5803,8 @@ function bankView(b){
         <th class="del-cell" data-col="add" data-noresize="1"><button class="pcol-add" onclick="openBankCol('${b}',null)" title="Add column">＋</button></th>
       </tr></thead>
       <tbody>${body}</tbody>
-    </table></div>`}
+    </table></div>
+    ${b==='places' ? placeCards(rows) : ''}`}
   `;
 }
 
