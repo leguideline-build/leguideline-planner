@@ -1030,6 +1030,9 @@
   .task .meta .reg-chip{ font-weight:700; }
   table.reg-table tr.flash td{ animation:regflash 2.4s ease; }
   .proj-tools{ display:flex; justify-content:flex-end; margin:-4px 0 10px; }
+  .reg-move{ all:unset; cursor:pointer; margin-top:7px; font-size:10.5px; color:var(--ink-faint); text-decoration:underline; text-underline-offset:2px; white-space:nowrap; }
+  .reg-move:hover{ color:var(--ink); }
+  .reg-move:focus-visible{ outline:2px solid #2c20d0; outline-offset:2px; }
   /* Going live: a neon tint per talk, status stays on the left bar, with a key */
   .pub-post.talk{ background:var(--white); border-left-width:4px; }
   .pub-post.talk.live{ opacity:.6; }
@@ -1133,8 +1136,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-b';
-const APP_BUILD = 202612041100; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '04.12-d';
+const APP_BUILD = 202612041400; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -1889,7 +1892,7 @@ function toggleRitual(period,id){ state.completions[period].done[id]=!state.comp
 function addRitual(period,text){ if(!text.trim()) return; state.recurring[period].push({id:uid(), text:text.trim()}); save(); render(); }
 function delRitual(period,id){ state.recurring[period]=state.recurring[period].filter(r=>r.id!==id); delete state.completions[period].done[id]; save(); render(); }
 
-/* ---- aggregate due items from every tab for Today / This week / This month ---- */
+/* ---- aggregate due items from every tab for Today / Tomorrow / This week ---- */
 function collectDueItems(period){
   const items = [];
   const t = todayStr();
@@ -1901,6 +1904,7 @@ function collectDueItems(period){
   function inPeriod(dateStr){
     if(!dateStr) return false;
     if(period==='daily') return dateStr===t;
+    if(period==='tomorrow') return dateStr===ymd(addDays(1));
     if(period==='weekly') return dateStr>=wStart && dateStr<=wEnd;
     if(period==='monthly') return dateStr.slice(0,7)===month;
     return false;
@@ -2010,12 +2014,14 @@ function linkVideoClosure(){
   return changed;
 }
 
-/* ---- overview filters: each card (Today / This week / This month) and each Video Prod column has its own ---- */
-let overviewFilters = {}; // scope -> { stream, priority, deadline, who }
-function getOF(scope){ return overviewFilters[scope] || (overviewFilters[scope] = { stream:'', series:'', priority:'', deadline:'', who:'' }); }
-function setOverviewFilter(scope, field, val){ getOF(scope)[field] = val; render(); }
-function clearOverviewFilter(scope){ overviewFilters[scope] = { stream:'', series:'', priority:'', deadline:'', who:'' }; render(); }
-function ofActive(scope){ const f = getOF(scope); return !!(f.stream || f.series || f.priority || f.deadline || f.who); }
+/* ---- overview filters: each card (Today / Tomorrow / This week) and each Video Prod column has its own ---- */
+// remembered on this device, so "Anyone → Olga" stays picked
+let overviewFilters = (()=>{ try{ return JSON.parse(localStorage.getItem('leguideline-ov-filters')||'{}') || {}; }catch(e){ return {}; } })();
+function keepOF(){ try{ localStorage.setItem('leguideline-ov-filters', JSON.stringify(overviewFilters)); }catch(e){} }
+function getOF(scope){ return overviewFilters[scope] || (overviewFilters[scope] = { stream:'', series:'', priority:'', deadline:'', who:'', step:'' }); }
+function setOverviewFilter(scope, field, val){ getOF(scope)[field] = val; keepOF(); render(); }
+function clearOverviewFilter(scope){ overviewFilters[scope] = { stream:'', series:'', priority:'', deadline:'', who:'', step:'' }; keepOF(); render(); }
+function ofActive(scope){ const f = getOF(scope); return !!(f.stream || f.series || f.priority || f.deadline || f.who || f.step); }
 function passesOverview(it, scope){
   const f = getOF(scope);
   if(f.stream){
@@ -2025,6 +2031,7 @@ function passesOverview(it, scope){
   }
   if(f.series && it.subarea!=='video:'+f.series) return false;
   if(f.priority && it.priority!==f.priority) return false;
+  if(f.step){ if(f.step==='__other' ? !!it.step : it.step!==f.step) return false; }
   if(f.who){ if(f.who==='__none' ? !!it.who : it.who!==f.who) return false; }
   if(f.deadline){
     const t = todayStr();
@@ -2034,12 +2041,13 @@ function passesOverview(it, scope){
   }
   return true;
 }
-function overviewFilterBar(scope, withStream, withSeries){
+function overviewFilterBar(scope, withStream, withSeries, withStep){
   const f = getOF(scope);
   const sel = (field, label, opts)=>`<select class="${f[field]?'on':''}" onchange="setOverviewFilter('${scope}','${field}',this.value)" aria-label="${label}">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${f[field]===v?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
   return `<div class="filter-bar">
     ${withSeries ? sel('series','Series',[['','All series'], ...VIDEO_SERIES]) : ''}
     ${withStream ? sel('stream','Stream',[['','All streams'],['product','Product Development'],['content','Content'],['maintenance','Maintenance']]) : ''}
+    ${withStep ? sel('step','Step',[['','Any step'],['Film','Film'],['Montage','Montage'],['Publish','Publish'],['__other','Not a video step']]) : ''}
     ${sel('priority','Priority',[['','Any priority'],['high','High'],['med','Medium'],['low','Low']])}
     ${sel('deadline','Deadline',[['','Any deadline'],['overdue','Overdue'],['today','Due today'],['upcoming','Upcoming']])}
     ${sel('who','Person',[['','Anyone'],['__none','Unassigned'], ...peopleList().map(p=>[p,p])])}
@@ -2702,7 +2710,7 @@ function ritualCard(period,title,windowLabel,cornerTag){
     <span class="corner-tag upper">${due.length!==dueAll.length?due.length+' of '+dueAll.length:due.length} due</span>
     <h2>${title}</h2>
     <div class="window">${windowLabel}</div>
-    ${overviewFilterBar(period, true)}
+    ${overviewFilterBar(period, true, false, true)}
     <div class="due-list">${dueRows}</div>
   </div>`;
 }
@@ -3351,8 +3359,8 @@ function overviewHtml(){
     ${projectCard()}
     <div class="rituals-grid">
       ${ritualCard('daily', 'Today', new Date().toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}), 'daily')}
+      ${ritualCard('tomorrow', 'Tomorrow', addDays(1).toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}), 'tomorrow')}
       ${ritualCard('weekly', 'This week', `${fmtDate(w)} – ${fmtDate(wEnd.toISOString().slice(0,10))}`, 'weekly')}
-      ${ritualCard('monthly', 'This month', monthLabel, 'monthly')}
     </div>
     ${videoPlanCard()}
   `;
@@ -3800,7 +3808,29 @@ let signoffFor = null;     // { id, title, priority, assignee, filmDue, editDue,
 
 function regEntries(){ ensureRegister(); return state.register.entries; }
 function regEntry(id){ return regEntries().find(e=>e.id===id); }
-function regBatch(e){ return /^E/i.test(e.id) ? 'existing' : 'new'; }
+// which group a concept sits in: set by hand, or by its ID (E… existing, N… new) until it is moved
+function regBatch(e){ return e.batch==='new' || e.batch==='existing' ? e.batch : (/^E/i.test(e.id) ? 'existing' : 'new'); }
+function setRegBatch(id, b){
+  const e = regEntry(id); if(!e || regBatch(e)===b) return;
+  e.batch = b; regLog(e, `Moved to ${b==='new' ? 'New batch' : 'Existing material'}`);
+  save(); render();
+  setTimeout(()=>{ const tr = document.querySelector(`tr[data-regid="${id}"]`); if(tr){ tr.scrollIntoView({ behavior:'smooth', block:'center' }); tr.classList.add('flash'); setTimeout(()=>tr.classList.remove('flash'), 2400); } }, 30);
+}
+// a signed-off concept whose video is Done on the board moves to Existing material, marked Published (once per video)
+function syncRegisterWithBoard(){
+  if(!state.register) return false;
+  let changed = false;
+  state.register.entries.forEach(e=>{
+    const L = regLinked(e);
+    if(!L || L.t.status!=='done' || e.doneSyncedFor===L.t.id) return;
+    e.doneSyncedFor = L.t.id;
+    if(regBatch(e)!=='existing') e.batch = 'existing';
+    if(e.status!=='Published'){ e.statusBefore = e.status; e.status = 'Published'; }
+    regLog(e, `Video done on the board · now Published, in Existing material`);
+    changed = true;
+  });
+  return changed;
+}
 function regOrder(a,b){
   const p = e=>[regBatch(e)==='new'?0:1, parseInt(String(e.id).replace(/\D/g,''),10)||9999];
   const x = p(a), y = p(b); return x[0]-y[0] || x[1]-y[1] || String(a.id).localeCompare(String(b.id));
@@ -3929,7 +3959,7 @@ function regConceptsPane(){
         ${e.script.trim()?`<span class="reg-has">Script</span>`:''}</td>
       <td>${regDimTags(e)}${e.series?`<div class="reg-faint" style="margin-top:6px;">${escapeHtml(e.series)}</div>`:''}</td>
       <td><div class="reg-sub" style="margin-top:0;">${escapeHtml(e.foundation||'—')}</div>${e.format?`<div class="reg-faint" style="margin-top:4px;">${escapeHtml(e.format)}</div>`:''}</td>
-      <td>${regStatusPill(e.status)}</td>
+      <td>${regStatusPill(e.status)}<div><button class="reg-move" onclick="event.stopPropagation(); setRegBatch('${escapeHtml(e.id)}','${regBatch(e)==='new'?'existing':'new'}')" title="Move this concept to ${regBatch(e)==='new'?'Existing material':'New batch'}">→ ${regBatch(e)==='new'?'Existing':'New batch'}</button></div></td>
       <td>${regBoardCell(e)}</td>
     </tr>`;
   };
@@ -4219,6 +4249,7 @@ function renderRegModal(){
       <div class="row">
         <div><label>Primary dimension</label><select onchange="regSet('primary',this.value)">${opt(REG_PRIMARY, d.primary)}</select></div>
         <div><label>Status</label><select onchange="regSet('status',this.value)">${opt(REG_STATUS, d.status)}</select></div>
+        <div><label>Batch</label><select onchange="regSet('batch',this.value)"><option value="new" ${regBatch(d)==='new'?'selected':''}>New batch</option><option value="existing" ${regBatch(d)==='existing'?'selected':''}>Existing material</option></select></div>
         <div><label>Editorial format</label><select onchange="regSet('series',this.value)"><option value="" ${!d.series?'selected':''}>—</option>${opt(REG_SERIES, d.series)}</select></div>
       </div>
       <label>Secondary dimensions</label>
@@ -4799,7 +4830,7 @@ function ideasOnlyView(){
         <h1>Bank of Ideas</h1>
         <div class="date">${state.ideas.filter(i=>i.status!=='done').length} open · ${state.ideas.filter(i=>i.status==='done').length} done</div>
       </div>
-      <div class="stream-tagline">Give an idea a date to have it show up on the Overview (Today / This week / This month); leave it blank to keep it out of the way.</div>
+      <div class="stream-tagline">Give an idea a date to have it show up on the Overview (Today / Tomorrow / This week); leave it blank to keep it out of the way.</div>
     </div>
     <div class="board-head">
       <span></span>
@@ -5557,7 +5588,7 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
-  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(), f = dropLocationFromNames(); if(a || b || c || d || e || f) save(); }
+  if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(), f = dropLocationFromNames(), g = syncRegisterWithBoard(); if(a || b || c || d || e || f || g) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
   root.style.padding = '0'; root.style.color = '';
