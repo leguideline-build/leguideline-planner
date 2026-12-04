@@ -1139,8 +1139,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-i';
-const APP_BUILD = 202612041900; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '04.12-j';
+const APP_BUILD = 202612042000; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -4230,40 +4230,44 @@ function regScrollTo(id){
   setTimeout(()=>tr.classList.remove('flash'), 2400);
 }
 /* ---- ChatGPT: copy a brief for the open concept, open the project; paste the reply back as the script ---- */
-// a prompt written from what the concept means: the question it explores, the idea, the doubt, the thinking, the scene
+// the ChatGPT prompt: Olga's own brief, with the concept, related concepts, draft and voice filled in
+const REG_PROMPT_HEAD = "I'm working on Le Guideline's Taste series: short videos for Instagram Reels, TikTok and YouTube Shorts, typically 60–90 seconds, exploring the nature of taste through six interconnected dimensions:\n\n- Identity: Whose taste is it?\n- Language: How can we communicate an experience someone else hasn't had?\n- Perception: What are we capable of noticing?\n- Judgement: What are we actually judging?\n- Desire: What do we want from experiences?\n- Navigation: How do we find experiences compatible with our own preferences?\n\nThe series is an evolving intellectual inquiry, not a collection of independent educational videos. Each new piece should develop, challenge, connect or extend something within this inquiry.\n\nThere are two editorial formats:\n\n- Olga's Theories — personal intellectual exploration through gastronomy, art, music, philosophy, psychology, culture and lived experience.\n- Building Le Guideline — exploring how these ideas inform the editorial methodology, structured knowledge and discovery technology behind Le Guideline.\n\n";
+const REG_PROMPT_TAIL = "These are stylistic references, not structural templates. Avoid mechanically reproducing their openings, transitions or conclusions.\n\n## YOUR TASK\n\n### 1. Examine the concept\n\nBefore writing, consider:\n\n- Is the underlying idea intellectually interesting enough to sustain a Reel?\n- Is there a deeper question, tension, paradox or implication worth exploring?\n- What does this piece contribute to the broader inquiry into taste?\n- Does it advance an existing argument or merely repeat it with a different example?\n- Is the theoretical foundation relevant and accurately interpreted?\n\nTreat the central idea and emerging hypothesis as working material, not predetermined conclusions. Challenge or refine them when appropriate.\n\n### 2. Develop the intellectual argument\n\nBuild the piece around one coherent intellectual progression.\n\nWhere relevant, use concrete examples from gastronomy, personal experience, art, music, architecture, fashion or other disciplines to make abstract ideas intelligible.\n\nExamples should contribute to the argument rather than merely illustrate it.\n\nWhen referencing philosophy, psychology or academic research, distinguish between:\n\n- What the original author or research actually establishes.\n- How we apply that idea to taste and gastronomy.\n- What we are proposing as our own hypothesis.\n\nDo not invent personal experiences, restaurant details, quotations, research findings or chef statements. Flag anything that requires confirmation.\n\nDo not introduce a theorist merely to make the script sound intellectually sophisticated.\n\n### 3. Write the script in my voice\n\nThe script should sound like a person thinking through something genuinely interesting, rather than delivering a lecture or explaining a predetermined lesson.\n\nWriting principles:\n\n- First-person perspective where appropriate.\n- Intellectually curious, conversational, precise and occasionally ironic.\n- Natural spoken rhythm, with variation in sentence length.\n- Concrete observations and examples rather than generic abstractions.\n- Sophisticated ideas expressed without unnecessary academic language.\n- No motivational language, generic lifestyle advice, marketing clichés or artificial profundity.\n- No repetitive rhetorical formulas.\n- No unnecessary explanations of concepts the audience can already infer.\n- No forced connection to Le Guideline as a product unless the concept genuinely calls for it.\n\nThe opening should create intellectual curiosity, not simply announce the topic.\n\nThe conclusion should emerge naturally from the argument and introduce something worth thinking about. It may be a question, an observation, a paradox or a provisional hypothesis.\n\nAvoid obvious moral lessons, simplistic verdicts and conclusions that merely restate the premise.\n\nKeep the script appropriate for the specified production format and approximately 60–90 seconds of natural speech, unless the concept requires otherwise.\n\n### 4. Output format\n\nPut the complete script alone between the following markers, with blank lines between paragraphs:\n\n---SCRIPT---\n\n[Script]\n\n---END---\n\nAfter the closing marker, provide concise editorial notes covering:\n\n- Intellectual contribution: what this piece adds to the Taste series.\n- Theoretical accuracy: relevant sources, distinctions and any claims requiring verification.\n- Cross-links: how it connects to or advances existing concepts.\n- Open questions: unresolved aspects of the argument, particularly the conclusion.\n- Suggested register changes: only if the central idea, emerging hypothesis, theoretical foundation, title or dimensions have meaningfully evolved.\n\nIf the concept has several genuinely different intellectual directions, identify them in the notes rather than trying to incorporate all of them into one script.";
 function regBrief(d){
   const q = n=>{ const x = REG_DIMS.find(([k])=>k===n); return x ? x[1] : ''; };
-  const lower = t=>t ? t.charAt(0).toLowerCase()+t.slice(1) : t;
+  const dimLine = n=>n==='Cross-graph' ? 'Cross-graph (connects several dimensions)' : (q(n) ? `${n} (${q(n)})` : n);
   const nameOf = id=>{ const x = regEntry(String(id).toUpperCase()); return x ? `“${x.title}”` : id; };
   const plain = t=>String(t||'').replace(/\b([EN]\d{2})\b/g, (m,id)=>regEntry(id) ? nameOf(id) : m).trim();
-  const main = d.primary && d.primary!=='Cross-graph' ? q(d.primary) : '';
-  const also = (d.secondary||[]).filter(x=>x!==d.primary).map(q).filter(Boolean);
-  const related = String(d.linksText||'').split(/[\s,;]+/).filter(Boolean).map(id=>regEntry(id.toUpperCase())).filter(x=>x && x.id!==d.id)
-    .map(x=>`- “${x.title}”${x.central ? ': '+lower(x.central) : ''}`).join('\n');
-  const tone = regEntries().filter(e=>e.id!==d.id && e.script.trim()).slice(0,1).map(e=>e.script.trim())[0] || '';
-  const building = d.series==='Building Le Guideline';
-  const parts = [];
-  parts.push(`Write a script for a short talking-head video, about 60–90 seconds, for Instagram Reels, TikTok and YouTube Shorts. I'm Olga, and I make Le Guideline, a restaurant discovery project. ${building
-    ? 'This one is about how we are building it: take the idea below and show how it changes the way someone finds a restaurant that suits them.'
-    : 'This series is my own exploration of taste, using restaurants and food as the way in.'}`);
-  if(main) parts.push(`The question underneath it: ${lower(main)}${also.length ? ` It also touches on: ${also.map(lower).join(' ')}` : ''}`);
-  else if(d.primary==='Cross-graph') parts.push('It pulls together several of the questions I keep coming back to: whose taste it is, how we describe an experience, what we notice, what we judge, what we want, and how we find what suits us.');
-  parts.push(`Working title: ${d.title}`);
-  if(d.central) parts.push(`The idea: ${plain(d.central)}`);
-  if(d.hypothesis) parts.push(`What I'm wondering (keep it an open thought, not a conclusion): ${plain(d.hypothesis)}`);
-  if(d.foundation) parts.push(`Thinking to draw on: ${plain(d.foundation)}. Use it accurately. Don't credit them with anything they didn't say, and present my own leap as mine.`);
-  if(d.example) parts.push(`The scene to build it around: ${plain(d.example)}`);
-  if(d.format) parts.push(`On screen: ${plain(d.format)}`);
-  if(d.notes) parts.push(`Notes to keep in mind: ${plain(d.notes)}`);
-  if(related) parts.push(`Related ideas of mine, made or in the works, so don't repeat them (a light nod is fine):\n${related}`);
-  parts.push(d.script.trim()
-    ? `My current draft. Keep what works, tighten the rest, and tell me what you changed:\n\n${d.script.trim()}`
-    : 'There is no draft yet.');
-  if(tone) parts.push(`For tone only (don't reuse its content), this is how I sound:\n\n${tone}`);
-  parts.push(`How it should sound: first person, conversational, short lines that are easy to say out loud. Start with something concrete the viewer can picture, bring in the thinking briefly and in plain words, and end on a question rather than a verdict. Words like "perhaps", "I wonder" and "might" are welcome; lectures aren't.
-
-Give me the script between a line ---SCRIPT--- and a line ---END---, with a blank line between paragraphs. After ---END---, add two or three short notes: anything about the thinking that might be inaccurate, and one alternative opening line.`);
-  return parts.join('\n\n');
+  const field = (label, v)=>v && String(v).trim() ? `${label}: ${plain(v)}` : '';
+  const concept = [
+    field('Title', d.title),
+    field('Editorial format', d.series),
+    field('Production format', d.format),
+    field('Primary dimension', d.primary && dimLine(d.primary)),
+    (d.secondary||[]).length ? `Secondary dimensions: ${(d.secondary||[]).map(dimLine).join('; ')}` : '',
+    field('Theoretical foundation', d.foundation),
+    field('Example', d.example),
+    field('Central idea', d.central),
+    field('Emerging hypothesis', d.hypothesis),
+    field('Notes / next action', d.notes),
+    field('Status', d.status)
+  ].filter(Boolean).join('\n');
+  const linked = String(d.linksText||'').split(/[\s,;]+/).filter(Boolean).map(id=>regEntry(id.toUpperCase())).filter(x=>x && x.id!==d.id);
+  const related = linked.length ? linked.map(x=>[
+      `### ${x.title}`,
+      field('Dimensions', [x.primary].concat(x.secondary||[]).filter(Boolean).join(', ')),
+      field('Status', x.status==='Existing' ? 'made' : x.status),
+      field('Central idea', x.central),
+      field('Emerging hypothesis', x.hypothesis),
+      field('Theoretical foundation', x.foundation),
+      x.script.trim() ? `Script:\n${x.script.trim()}` : 'No script available.'
+    ].filter(Boolean).join('\n')).join('\n\n') : 'None linked yet.';
+  const draft = d.script.trim() || 'No draft yet.';
+  const linkedIds = new Set(linked.map(x=>x.id));
+  const voices = regEntries().filter(e=>e.id!==d.id && e.script.trim() && !linkedIds.has(e.id)).slice(0,2);
+  const voice = voices.length ? voices.map(e=>`### ${e.title}\n${e.script.trim()}`).join('\n\n')
+    : (linked.some(x=>x.script.trim()) ? 'See the scripts under Related concepts.' : 'No earlier scripts in the register yet.');
+  return `${REG_PROMPT_HEAD}## CONCEPT\n\n${concept}\n\n## RELATED CONCEPTS\n\n${related}\n\n## EXISTING DRAFT\n\n${draft}\n\n## MY VOICE\n\n${voice}\n\n${REG_PROMPT_TAIL}`;
 }
 function fallbackCopy(text){
   const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
