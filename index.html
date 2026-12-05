@@ -1014,6 +1014,19 @@
   .ritual-add select{ border:1px solid var(--line); background:var(--white); border-radius:4px; padding:7px 9px; font-family:inherit; font-size:12px; color:var(--ink); max-width:190px; }
   .reg-read .txt a{ color:var(--ink); text-underline-offset:2px; }
   .reg-read .txt small{ display:block; color:var(--ink-faint); font-size:10.5px; margin-top:2px; }
+  .reg-read .rr-editbtn{ all:unset; cursor:pointer; font-size:11px; color:var(--ink-faint); opacity:0; padding:0 2px; }
+  .reg-read:hover .rr-editbtn{ opacity:1; }
+  .reg-read .rr-editbtn:hover{ color:var(--ink); text-decoration:underline; }
+  @media (hover:none){ .reg-read .rr-editbtn, .reg-read .del{ opacity:1; } }
+  .reg-read.editing{ display:block; padding:12px 3px; }
+  .rr-edit{ display:grid; grid-template-columns:2fr 2fr 1.4fr; gap:10px; align-items:end; }
+  .rr-edit label{ display:flex; flex-direction:column; gap:4px; font-size:10.5px; color:var(--ink-faint); }
+  .rr-edit input{ font:inherit; font-size:12.5px; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:7px 9px; background:var(--white); }
+  .rr-edit input:focus{ outline:none; border-color:var(--ink); }
+  .rr-e-act{ grid-column:1 / -1; display:flex; gap:8px; }
+  .rr-e-act button{ all:unset; cursor:pointer; font-size:11.5px; padding:6px 14px; border-radius:999px; border:1px solid var(--line); }
+  .rr-e-act .rr-save{ background:var(--ink); color:var(--white); border-color:var(--ink); font-weight:600; }
+  @media (max-width:720px){ .rr-edit{ grid-template-columns:1fr; } }
   .reg-note{ font-size:11.5px; color:var(--ink-soft); line-height:1.5; margin:0 0 12px; }
 
   /* the concept dialog */
@@ -1311,8 +1324,8 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '04.12-r';
-const APP_BUILD = 202612050400; // bigger = newer; the page only ever reloads to a bigger build
+const APP_VERSION = '05.12-a';
+const APP_BUILD = 202612051100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
 /* ---- stay up to date: if a newer index.html is online, load it (no ?v=… needed) ---- */
@@ -4369,7 +4382,7 @@ function conceptSources(){
 function syncReadingFromConcepts(){
   if(!state.register) return false;
   const R = state.register; R.readingDismissed = R.readingDismissed || [];
-  const have = new Set(R.reading.map(r=>sourceKey(r.title)));
+  const have = new Set(R.reading.flatMap(r=>[sourceKey(r.title), r.srcKey].filter(Boolean)));
   let changed = false;
   Object.entries(conceptSources()).forEach(([k, v])=>{
     if(have.has(k) || R.readingDismissed.includes(k) || R.reading.some(r=>r.id==='auto-'+k)) return;
@@ -4382,11 +4395,19 @@ function regReadingPane(){
   const R = state.register;
   const used = conceptSources();
   const rows = R.reading.map(r=>{
-    const u = (used[sourceKey(r.title)]||{}).concepts || [];
+    const u = (used[r.srcKey || sourceKey(r.title)]||{}).concepts || [];
+    if(regReadEdit===r.id) return `<div class="idea-item reg-read editing" data-rr="${r.id}">
+      <div class="rr-edit">
+        <label>Title, author (year)<input type="text" class="rr-e-title" value="${escapeHtml(r.title)}" onkeydown="if(event.key==='Enter') saveRegRead('${r.id}'); if(event.key==='Escape') editRegRead(null)"></label>
+        <label>Which part<input type="text" class="rr-e-note" value="${escapeHtml(r.note||'')}" placeholder="Chapter, idea, pages…" onkeydown="if(event.key==='Enter') saveRegRead('${r.id}'); if(event.key==='Escape') editRegRead(null)"></label>
+        <label>Link<input type="text" class="rr-e-url" value="${escapeHtml(r.url||'')}" placeholder="https://…" onkeydown="if(event.key==='Enter') saveRegRead('${r.id}'); if(event.key==='Escape') editRegRead(null)"></label>
+        <div class="rr-e-act"><button class="rr-save" onclick="saveRegRead('${r.id}')">Save</button><button class="rr-cancel" onclick="editRegRead(null)">Cancel</button></div>
+      </div></div>`;
     return `<div class="idea-item reg-read ${r.done?'done':''}">
       <input type="checkbox" ${r.done?'checked':''} onchange="toggleRegItem('reading','${r.id}')" aria-label="Read">
-      <div class="txt">${r.url?`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a>`:escapeHtml(r.title)}${r.note?`<small>${escapeHtml(r.note)}</small>`:''}${r.auto?`<small>Added from a concept’s foundation</small>`:''}
+      <div class="txt">${r.url?`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.title)}</a>`:escapeHtml(r.title)}${r.note?`<small>${escapeHtml(r.note)}</small>`:''}${r.auto && !r.note?`<small>Added from a concept’s foundation</small>`:''}
         ${u.length?`<div class="reg-links">${u.map(e=>`<button class="reg-xl" onclick="openRegEntry('${escapeHtml(e.id)}')" title="${escapeHtml(e.title)}">${escapeHtml(e.id)} · ${escapeHtml(e.title)}</button>`).join('')}</div>`:''}</div>
+      <button class="rr-editbtn" onclick="editRegRead('${r.id}')">edit</button>
       <button class="del" onclick="delRegItem('reading','${r.id}')" aria-label="Delete">✕</button>
     </div>`; }).join('') || `<div class="empty-block">No reading yet.</div>`;
   return `
@@ -4405,11 +4426,27 @@ function regReadingPane(){
 }
 
 /* ---- register lists: decisions, reading, thinking log ---- */
+let regReadEdit = null;   // the reading item open for editing
+function editRegRead(id){
+  regReadEdit = id; render();
+  if(id) setTimeout(()=>{ const el = document.querySelector(`[data-rr="${id}"] .rr-e-title`); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0);
+}
+function saveRegRead(id){
+  const x = state.register.reading.find(i=>i.id===id), box = document.querySelector(`[data-rr="${id}"]`);
+  if(!x || !box){ regReadEdit = null; render(); return; }
+  const title = box.querySelector('.rr-e-title').value.trim(); if(!title){ box.querySelector('.rr-e-title').focus(); return; }
+  let url = box.querySelector('.rr-e-url').value.trim();
+  if(url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  // an item that came from a concept keeps its link to that concept, whatever it is renamed to
+  if(x.auto && !x.srcKey) x.srcKey = sourceKey(x.title);
+  x.title = title; x.note = box.querySelector('.rr-e-note').value.trim(); x.url = url; x.edited = true;
+  regReadEdit = null; save(); render();
+}
 function toggleRegItem(list, id){ const x = state.register[list].find(i=>i.id===id); if(!x) return; x.done = !x.done; save(); render(); }
 function delRegItem(list, id){
   const x = state.register[list].find(i=>i.id===id);
   // an item added from a concept stays deleted (it isn't added again)
-  if(list==='reading' && x && x.auto){ state.register.readingDismissed = (state.register.readingDismissed||[]).concat([sourceKey(x.title)]); }
+  if(list==='reading' && x && x.auto){ state.register.readingDismissed = (state.register.readingDismissed||[]).concat([x.srcKey || sourceKey(x.title)]); }
   state.register[list] = state.register[list].filter(i=>i.id!==id); save(); render();
 }
 function addRegItem(list){
