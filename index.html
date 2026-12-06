@@ -83,6 +83,21 @@
   .subtabs .subtab-btn.drag-over{ border-bottom-color:var(--ink-faint); }
 
   .card{ background:var(--white); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-card); }
+  .repeat-tag{ font-size:10.5px; font-weight:700; color:var(--ink-soft); padding:1px 7px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
+  /* Archive */
+  .modal-box .actions .goto-btn:has(+ .archive-btn){ margin-right:6px; }
+  .modal-box .actions .archive-btn{ margin-right:auto; color:var(--ink-soft); }
+  .archive-sec{ margin-top:26px; border-top:1px solid var(--line); padding-top:12px; }
+  .archive-head{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.08em; }
+  .archive-head .chev{ width:6px; height:6px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(-45deg); transition:transform .15s; }
+  .archive-sec.open .archive-head .chev{ transform:rotate(45deg); }
+  .archive-head .n{ font-size:10.5px; padding:1px 7px; border-radius:999px; background:var(--line-soft); letter-spacing:0; }
+  .archive-list{ margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+  .archive-row{ display:flex; align-items:center; gap:10px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:var(--white); }
+  .archive-main{ flex:1; min-width:0; display:flex; flex-direction:column; font-size:12.5px; }
+  .archive-main span{ font-size:11px; color:var(--ink-faint); }
+  .archive-del{ all:unset; cursor:pointer; color:var(--ink-faint); padding:0 4px; }
+  .archive-del:hover{ color:var(--red); }
   /* Week in review */
   .wr-card{ margin-top:22px; padding:0 0 6px; }
   .wr-card .wr-top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:16px 20px; cursor:pointer; }
@@ -100,6 +115,16 @@
   .wr-sec.wr-wide{ grid-column:1 / -1; border-right:0; border-bottom:0; }
   .wr-cols{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:4px 24px; }
   .wr-sec h4{ margin:0 0 10px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink); }
+  .wr-sec.shut h4{ margin:0; }
+  .wr-fold{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .wr-sec h4 .wr-fold .chev{ display:inline-block; padding:0; background:none; border-radius:0; width:5px; height:5px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); margin:0 3px 3px 0; transition:transform .15s; }
+  .wr-sec.shut h4 .wr-fold .chev{ transform:rotate(-45deg); margin:0 3px 0 0; }
+  .wr-fold:hover{ color:var(--ink-soft); }
+  .wr-filters{ padding:12px 20px 0; border-top:1px solid var(--line); }
+  .wr-fbar{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+  .wr-fbar select{ max-width:260px; }
+  .wr-piece{ padding-left:10px; }
+  .wr-chrow{ display:flex; justify-content:space-between; max-width:220px; font-size:12.5px; padding:4px 0; border-bottom:1px solid var(--line-soft); }
   .wr-sec h4 span, .wr-gh span{ margin-left:6px; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:var(--line-soft); color:var(--ink-soft); letter-spacing:0; }
   .wr-two{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
   .wr-sub{ font-size:10.5px; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
@@ -1152,7 +1177,12 @@
   table.reg-table tr.flash td{ animation:regflash 2.4s ease; }
   .proj-tools{ display:flex; justify-content:flex-end; margin:-4px 0 10px; }
   /* ==================== phone layout ==================== */
-  .of-toggle, .pcards, .vagenda{ display:none; }
+  .pcards, .vagenda{ display:none; }
+  /* Overview filters fold behind one button (desktop and phone) */
+  .of-toggle{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-soft); padding:5px 12px; border:1px solid var(--line); border-radius:999px; margin:0 0 10px; }
+  .of-toggle svg{ width:14px; height:14px; }
+  .of-toggle.on{ color:var(--white); background:#2c20d0; border-color:#2c20d0; }
+  .filter-bar.ofb:not(.open){ display:none; }
   .m-only{ display:none !important; }
   .mwd{ display:none; }
   @media (max-width:720px){
@@ -1431,7 +1461,7 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '06.12-i';
+const APP_VERSION = '06.12-l';
 const APP_BUILD = 202612051100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
@@ -1613,6 +1643,30 @@ function toggleMilestone(taskKey, id, doneKey){
 function todayStr(){ return new Date().toISOString().slice(0,10); }
 /* ---- when things happened, for the week in review: the day a task was done, a video filmed or cut, a place added.
    Stamped on save; things already done before this existed take their planned date (or count as earlier). ---- */
+/* ---- repeating tasks: tick one done and the next one appears with its next due date ---- */
+const REPEATS = [['','Doesn’t repeat'],['weekly','Every week'],['biweekly','Every 2 weeks'],['monthly','Every month']];
+function repeatLabel(r){ return ({ weekly:'weekly', biweekly:'every 2 weeks', monthly:'monthly' })[r] || ''; }
+function advanceDate(iso, r, day){
+  if(r==='weekly') return isoAdd(iso, 7);
+  if(r==='biweekly') return isoAdd(iso, 14);
+  const [y, m, d] = iso.split('-').map(Number);
+  const ny = m===12 ? y+1 : y, nm = m===12 ? 1 : m+1;
+  const last = new Date(ny, nm, 0).getDate();
+  return `${ny}-${String(nm).padStart(2,'0')}-${String(Math.min(day || d, last)).padStart(2,'0')}`;
+}
+function nextRepeat(k, t){
+  const today = todayStr();
+  const day = t.repeatDay || +(t.due || today).slice(8,10);   // monthly keeps its day: 31 Jan → 28 Feb → 31 Mar
+  let due = advanceDate(t.due || today, t.repeat, day);
+  while(due < today) due = advanceDate(due, t.repeat, day);   // done late: skip to the next one still ahead
+  const ws = isoWeekStart(new Date()), we = isoAdd(ws, 6);
+  const n = { id:uid(), title:t.title, notes:t.notes||'', due, priority:t.priority||'med', status: due<=we ? 'thisweek' : 'backlog',
+    rank:nextRank(k), assignee:t.assignee||'', repeat:t.repeat, repeatDay:day };
+  if(k.startsWith('video-')){ n.filmDue = ''; n.editDue = ''; }
+  state.tasks[k].push(n);
+  setTimeout(()=>toast(`Repeats ${repeatLabel(t.repeat)} · next “${t.title}” on ${fmtDate(due)}`), 400);
+  return n;
+}
 function stampProgress(init){
   if(!state || !state.tasks) return;
   const today = todayStr();
@@ -1620,10 +1674,13 @@ function stampProgress(init){
     if(on){ if(!o[key]) o[key] = init ? (planned && planned<=today ? planned : 'before') : today; }
     else if(o[key]) delete o[key];
   };
+  const spawn = [];
   Object.keys(state.tasks).forEach(k=>(state.tasks[k]||[]).forEach(t=>{
+    if(!init && t.repeat && t.status==='done' && !t.doneAt && !(t.repeatNext && findTask(k, t.repeatNext))) spawn.push([k, t]);
     mark(t, t.status==='done', 'doneAt', t.due);
     if(k.startsWith('video-')){ mark(t, !!t.filmDone, 'filmDoneAt', t.filmDue); mark(t, !!t.editDone, 'editDoneAt', t.editDue); }
   }));
+  spawn.forEach(([k, t])=>{ const n = nextRepeat(k, t); if(n) t.repeatNext = n.id; });
   (state.ideas||[]).forEach(i=>mark(i, !!i.done || i.status==='done', 'doneAt', i.due));
   (state.places||[]).forEach(r=>{ if(!r.addedAt) r.addedAt = init ? 'before' : today; });
 }
@@ -2820,6 +2877,7 @@ function nextRank(taskKey){
 function addTask(taskKey,data){
   if(!state.tasks[taskKey]) state.tasks[taskKey]=[];
   const t = { id:uid(), title:data.title, notes:data.notes||'', due:data.due||'', priority:data.priority||'med', status:data.status||'backlog', rank:nextRank(taskKey), assignee:data.assignee||'' };
+  if(data.repeat && !taskKey.startsWith('video-')){ t.repeat = data.repeat; if(!t.due) t.due = todayStr(); }
   if(taskKey.startsWith('video-')){ t.filmDue = data.filmDue||''; t.editDue = data.editDue||''; }
   state.tasks[taskKey].push(t);
   save(); render();
@@ -2887,6 +2945,7 @@ function updateTask(taskKey,id,data){
   if(data.title!==t.title) delete t.splitBase;
   t.title=data.title; t.notes=data.notes||''; t.due=data.due||''; t.priority=data.priority||'med';
   t.assignee = data.assignee||'';
+  if(data.repeat!==undefined){ if(data.repeat) t.repeat = data.repeat; else delete t.repeat; delete t.repeatDay; }
   if(taskKey.startsWith('video-')){ t.filmDue = data.filmDue||''; t.editDue = data.editDue||''; t.platforms = data.platforms||[]; delete t.platform; t.projects = data.projects||[]; if(Array.isArray(data.formats)){ t.formats = data.formats; delete t.format; }
     if(data.posted){ const m = {}; data.posted.forEach(x=>{ if(x.on && t.platforms.includes(x.p)) m[x.p] = x.date || todayStr(); }); t.postedOn = m; } }
   if(data.status) t.status=data.status;
@@ -3827,22 +3886,56 @@ function videoWho(k, t){
   return talkOf({ k, t }) || '';
 }
 // one filming = one line: the teasers and full TALK cut from it count once ("Encanto (Diogo) TALK", "TH Taste - Semantic Collider")
+function sessionOf(v){
+  const r = v.t.contactId ? (state.outreach||[]).find(x=>x.id===v.t.contactId) : null;
+  if(r) return { key:'c:'+r.id, label:filmedBase(r) + ' TALK' };
+  const sp = splitVideoTitle(v.t.splitBase || v.t.title);
+  if(sp && sp.name){
+    // a talk cut into pieces without a linked contact: "FazFrio (Ines Martin) - teaser" → "FazFrio (Ines Martin) TALK"
+    const base = sp.pre + sp.name;
+    return { key:'v:'+v.k+':'+base.toLowerCase(), label: v.k==='video-talk' ? base + ' TALK' : base };
+  }
+  const base = String(v.t.splitBase || v.t.title || 'Untitled');
+  return { key:'v:'+v.k+':'+base.toLowerCase(), label:base };
+}
+// the piece within its filming: "additional teaser 1 · Instagram"; a video that is the whole thing keeps its title
+function pieceOf(v){
+  const sp = splitVideoTitle(v.t.title);
+  return sp && sp.name ? (sp.type + (sp.suffix||'')).replace(/^\s*·\s*/,'') : String(v.t.title||'Untitled');
+}
 function filmSessions(list){
   const m = new Map();
-  list.forEach(v=>{
-    let key, label;
-    const r = v.t.contactId ? (state.outreach||[]).find(x=>x.id===v.t.contactId) : null;
-    if(r){ key = 'c:'+r.id; label = filmedBase(r) + ' TALK'; }
-    else {
-      const sp = splitVideoTitle(v.t.splitBase || v.t.title);
-      const base = sp && sp.name ? (sp.pre + sp.name) : String(v.t.splitBase || v.t.title || 'Untitled');
-      key = 'v:'+v.k+':'+base.toLowerCase(); label = base;
-    }
-    if(!m.has(key)) m.set(key, Object.assign({ label }, v));
-  });
+  list.forEach(v=>{ const s = sessionOf(v); if(!m.has(s.key)) m.set(s.key, Object.assign({ label:s.label }, v)); });
   return [...m.values()];
 }
-function shortTitle(t){ return String(t.title||t.text||'Untitled').replace(ANY_PREFIX_RE,'').trim() || String(t.title||t.text||'Untitled'); }
+// pieces grouped under their filming (place / chef), biggest group first
+function bySession(list, extra){
+  const m = new Map();
+  list.forEach(v=>{ const s = sessionOf(v); if(!m.has(s.key)) m.set(s.key, { label:s.label, items:[] }); m.get(s.key).items.push(v); });
+  return [...m.values()].sort((a,b)=>b.items.length-a.items.length || a.label.localeCompare(b.label)).map(g=>{
+    if(g.items.length===1 && pieceOf(g.items[0])===String(g.items[0].t.title)) { const v = g.items[0]; return `<button class="wr-item" onclick="goToTask('${v.k}','${v.t.id}')">${escapeHtml(v.t.title)}${extra && extra(v) ? `<span class="wr-x">${escapeHtml(extra(v))}</span>` : ''}</button>`; }
+    return `<div class="wr-group"><div class="wr-gh">${escapeHtml(g.label)}<span>${g.items.length}</span></div>${g.items.map(v=>`<button class="wr-item wr-piece" onclick="goToTask('${v.k}','${v.t.id}')" title="${escapeHtml(v.t.title)}">${escapeHtml(pieceOf(v))}${extra && extra(v) ? `<span class="wr-x">${escapeHtml(extra(v))}</span>` : ''}</button>`).join('')}</div>`;
+  }).join('');
+}
+/* ---- Week in review: filter and fold ---- */
+let wrFilter = (()=>{ try{ return JSON.parse(localStorage.getItem('leguideline-wr-filter')||'null') || { series:'', who:'', person:'' }; }catch(e){ return { series:'', who:'', person:'' }; } })();
+let wrClosed = (()=>{ try{ return new Set(JSON.parse(localStorage.getItem('leguideline-wr-closed')||'[]')); }catch(e){ return new Set(); } })();
+let wrFiltersOpen = false;
+function setWrFilter(f, v){ wrFilter[f] = v; try{ localStorage.setItem('leguideline-wr-filter', JSON.stringify(wrFilter)); }catch(e){} render(); }
+function clearWrFilter(){ wrFilter = { series:'', who:'', person:'' }; try{ localStorage.removeItem('leguideline-wr-filter'); }catch(e){} render(); }
+function toggleWrSec(id){ if(wrClosed.has(id)) wrClosed.delete(id); else wrClosed.add(id); try{ localStorage.setItem('leguideline-wr-closed', JSON.stringify([...wrClosed])); }catch(e){} render(); }
+function wrVidOk(v){
+  if(wrFilter.series && v.k!=='video-'+wrFilter.series) return false;
+  if(wrFilter.who && sessionOf(v).label!==wrFilter.who) return false;
+  if(wrFilter.person && (wrFilter.person==='__none' ? !!v.t.assignee : v.t.assignee!==wrFilter.person)) return false;
+  return true;
+}
+function wrTaskOk(x){
+  if(wrFilter.series || wrFilter.who) return false;    // a series or place/chef filter shows only videos
+  if(wrFilter.person && (wrFilter.person==='__none' ? !!x.t.assignee : x.t.assignee!==wrFilter.person)) return false;
+  return true;
+}
+function shortTitle(t){ return String(t.title||t.text||'Untitled').trim() || 'Untitled'; }   // keeps TH / D codes
 function weekReviewData(){
   const r = weekRange(0), nx = weekRange(1), today = todayStr();
   const vids = [];
@@ -3858,7 +3951,7 @@ function weekReviewData(){
   const done = [];
   Object.keys(state.tasks).filter(k=>!k.startsWith('video-')).forEach(k=>(state.tasks[k]||[]).forEach(t=>{ if(t.status==='done' && inWeek(t.doneAt, r)) done.push({ k, t }); }));
   (state.ideas||[]).forEach(i=>{ if((i.done || i.status==='done') && inWeek(i.doneAt, r)) done.push({ k:'ideas', t:i }); });
-  const visited = placeVisits().filter(v=>v.t.filmDone && inWeek(v.t.filmDoneAt, r));
+  const visited = placeVisits().filter(v=>v.t.filmDone && inWeek(v.t.filmDoneAt, r)).map(v=>Object.assign({ who:videoWho(v.k, v.t) }, v));
   const added = (state.places||[]).filter(p=>inWeek(p.addedAt, r));
   const open = v=>!v.t.filmDone && v.t.status!=='done';
   const toFilm = vids.filter(v=>open(v) && inWeek(v.t.filmDue, nx) && !v.t.placeId).sort((a,b)=>a.t.filmDue.localeCompare(b.t.filmDue));
@@ -3867,8 +3960,10 @@ function weekReviewData(){
   const nextCut = vids.filter(v=>!v.t.editDone && v.t.status!=='done' && inWeek(v.t.editDue, nx)).length;
   const nextPub = vids.filter(v=>v.t.status!=='done' && inWeek(v.t.due, nx)).length;
   const month = today.slice(0,7);
-  const nlPeople = (state.pr||[]).reduce((a,ag)=>a + (ag.people||[]).filter(p=>pSent(p).includes(month)).length, 0);
-  return { r, nx, pub, filmed, cut, done, visited, added, toFilm, toVisit, lateFilm, nextCut, nextPub, nlPeople, month };
+  const nlPeople = (wrFilter.series||wrFilter.who||wrFilter.person) ? 0 : (state.pr||[]).reduce((a,ag)=>a + (ag.people||[]).filter(p=>pSent(p).includes(month)).length, 0);
+  const sessions = [...new Set([...pub, ...filmed, ...cut, ...toFilm].map(v=>sessionOf(v).label))].sort((a,b)=>a.localeCompare(b));
+  const F = list=>list.filter(wrVidOk);
+  return { sessions, r, nx, pub:F(pub), filmed:F(filmed), cut:F(cut), done:done.filter(wrTaskOk), visited:F(visited), added:(wrFilter.series||wrFilter.who||wrFilter.person) ? [] : added, toFilm:F(toFilm), toVisit:F(toVisit), lateFilm:F(lateFilm), nextCut, nextPub, nlPeople, month };
 }
 function weekReviewCard(){
   const d = weekReviewData(), open = weekReviewIsOpen();
@@ -3876,6 +3971,17 @@ function weekReviewCard(){
   const sum = [[filmSessions(d.filmed).length,'filmed','filmed'],[d.cut.length,'montaged','montaged'],[vidCount,'published','published'],[d.visited.length,'place visited','places visited'],[d.done.length,'task done','tasks done'],[d.added.length,'place added','places added']].filter(([n])=>n).map(([n,one,many])=>`${n} ${n===1?one:many}`).join(' · ') || 'Nothing marked done yet this week';
   const head = `<div class="top wr-top" onclick="toggleWeekReview()">${icon('<path d="M5 12.5l4.5 4.5L19 7.5" stroke-linejoin="round"/>')}<h3>Week in review</h3><span class="wr-range">${fmtDate(d.r[0])} – ${fmtDate(d.r[1])}</span><span class="wr-sum">${sum}</span><button class="wr-toggle" aria-expanded="${open}">${open?'Hide':'Show'}</button></div>`;
   if(!open) return `<div class="card wr-card folded">${head}</div>`;
+  const fN = ['series','who','person'].filter(k=>wrFilter[k]).length;
+  const fsel = (field, label, opts)=>`<select class="${wrFilter[field]?'on':''}" onchange="setWrFilter('${field}',this.value)" aria-label="${label}">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${wrFilter[field]===v?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
+  const filters = `<div class="wr-filters">
+      <button class="of-toggle ${fN?'on':''}" onclick="wrFiltersOpen=!wrFiltersOpen; render();" aria-expanded="${wrFiltersOpen}">${icon('<path d="M4 6h16M7 12h10M10 18h4"/>')}Filters${fN?` · ${fN}`:''}</button>
+      ${wrFiltersOpen || fN ? `<div class="filter-bar wr-fbar">
+        ${fsel('series','Series',[['','All series'], ...VIDEO_SERIES])}
+        ${fsel('who','Chef or place',[['','Every chef and place'], ...d.sessions.map(x=>[x,x])])}
+        ${fsel('person','Person',[['','Anyone'],['__none','Unassigned'], ...peopleList().map(p=>[p,p])])}
+        ${fN?`<button class="clear" onclick="clearWrFilter()">Clear filters</button>`:''}
+      </div>` : ''}
+    </div>`;
   const item = (k, t, extra)=>`<button class="wr-item" onclick="goToTask('${k}','${t.id}')" title="Open “${escapeHtml(t.title||t.text||'')}”">${escapeHtml(shortTitle(t))}${extra?`<span class="wr-x">${extra}</span>`:''}</button>`;
   const none = txt=>`<div class="wr-none">${txt}</div>`;
   const group = (list, keyOf, fmt)=>{
@@ -3887,17 +3993,19 @@ function weekReviewCard(){
   const byWhoList = uniq(pubByWho).map(x=>Object.assign({}, x, { chs:d.pub.filter(y=>y.t.id===x.t.id).map(y=>y.ch) }));
   const day = iso=>`<b class="wr-day">${new Date(iso+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})} ${fmtDate(iso)}</b>`;
   const planned = list=>list.map(v=>`<button class="wr-item" onclick="goToTask('${v.k}','${v.t.id}')">${day(v.t.filmDue)}${escapeHtml(shortTitle(v.t))}${v.who && v.who!==shortTitle(v.t)?`<span class="wr-x">${escapeHtml(v.who)}</span>`:''}</button>`).join('');
-  const sec = (title, n, inner, cls)=>`<section class="wr-sec ${cls||''}"><h4>${title} <span>${n}</span></h4>${inner}</section>`;
+  const sec = (title, n, inner, cls)=>{ const id = title.toLowerCase().replace(/[^a-z]+/g,'-'); const shut = wrClosed.has(id);
+    return `<section class="wr-sec ${cls||''} ${shut?'shut':''}"><h4><button class="wr-fold" onclick="toggleWrSec('${id}')" aria-expanded="${!shut}" title="${shut?'Show':'Hide'} this section"><span class="chev"></span>${title} <span>${n}</span></button></h4>${shut ? '' : inner}</section>`; };
   const lateVisit = d.lateFilm.filter(v=>v.t.placeId), lateFilm = d.lateFilm.filter(v=>!v.t.placeId);
   const late = (list, what)=>list.length ? `<div class="wr-group"><div class="wr-gh late">Still to ${what} from before<span>${list.length}</span></div>${list.slice(0,5).map(v=>item(v.k, v.t, 'was '+fmtDate(v.t.filmDue))).join('')}</div>` : '';
   return `<div class="card wr-card">
     ${head}
+    ${filters}
     <div class="wr-grid">
       ${(()=>{ const fs = filmSessions(d.filmed); return sec('Filmed', fs.length, fs.length ? fs.map(v=>`<button class="wr-item" onclick="goToTask('${v.k}','${v.t.id}')">${escapeHtml(v.label)}</button>`).join('') : none('Nothing filmed this week.')); })()}
-      ${sec('Montaged', d.cut.length, d.cut.length ? d.cut.map(v=>item(v.k, v.t, v.who || v.series)).join('') : none('No montage finished this week.'))}
+      ${sec('Montaged', d.cut.length, d.cut.length ? bySession(d.cut) : none('No montage finished this week.'))}
       ${sec('Published', vidCount, d.pub.length ? `<div class="wr-two">
-          <div><div class="wr-sub">By channel</div>${group(d.pub, x=>x.ch, x=>item(x.k, x.t, x.series))}</div>
-          <div><div class="wr-sub">By chef / place</div>${byWhoList.length ? group(byWhoList, x=>x.who, x=>item(x.k, x.t, x.chs.join(', '))) : none('No chef or place on this week’s posts.')}</div>
+          <div><div class="wr-sub">By chef / place</div>${bySession(uniq(d.pub).map(x=>Object.assign({}, x, { chs:d.pub.filter(y=>y.t.id===x.t.id).map(y=>y.ch) })), v=>v.chs.join(', '))}</div>
+          <div><div class="wr-sub">By channel</div>${(()=>{ const m = new Map(); d.pub.forEach(x=>m.set(x.ch, (m.get(x.ch)||0)+1)); return [...m.entries()].sort((a,b)=>b[1]-a[1]).map(([ch,n])=>`<div class="wr-chrow"><span>${escapeHtml(ch)}</span><b>${n}</b></div>`).join(''); })()}</div>
         </div>` : none('Nothing published this week yet.'), 'wr-span2')}
       ${sec('Visited', d.visited.length, d.visited.length ? d.visited.map(v=>item(v.k, v.t, '')).join('') : none('No place visited this week.'))}
       ${sec('Next week to visit', d.toVisit.length, `<div class="wr-range2">${fmtDate(d.nx[0])} – ${fmtDate(d.nx[1])}</div>` + (d.toVisit.length ? planned(d.toVisit) : none('No visit planned. Pick one in Bank of Places.')) + late(lateVisit, 'visit'), 'wr-next')}
@@ -3951,6 +4059,7 @@ function taskCard(taskKey, t, isVideo, seriesLabel){
             : `<button class="ms-chip step-${m.label.toLowerCase()} ${m.done?'done':''} ${od?'overdue':''}" onclick="togglePublish('${taskKey}','${t.id}')" title="${m.done?'Mark as not published (opens the video again)':'Mark as published (moves the video to Done)'}">${txt}</button>`;
         }).join('')
         : (t.due?`<span class="due ${overdue?'overdue':''}">${overdue?'overdue · ':''}${fmtDate(t.due)}</span>`:'')}
+      ${t.repeat?`<span class="repeat-tag" title="Repeats ${repeatLabel(t.repeat)}: tick it done and the next one appears">↻ ${repeatLabel(t.repeat)}</span>`:''}
       ${whoTag(t.assignee)}
       ${seriesLabel?`<span class="series-tag">${seriesLabel}</span>`:''}
       ${t.registerId?`<button class="ms-chip reg-chip" onclick="openRegisterEntry('${escapeHtml(t.registerId)}')" title="Signed off from the Taste register · open the concept and its script">${escapeHtml(t.registerId)} · register</button>`:''}
@@ -4168,7 +4277,8 @@ function kanbanBoard(taskKey, label, tagline, isVideo, allSeries){
           <option value="med" selected>Medium priority</option>
           <option value="low">Low priority</option>
         </select>
-        ${isVideo?'':`<input type="date" id="f-due-${taskKey}" aria-label="Due date" />`}
+        ${isVideo?'':`<input type="date" id="f-due-${taskKey}" aria-label="Due date" />
+        <select id="f-repeat-${taskKey}" aria-label="Repeats">${REPEATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`}
         <select id="f-who-${taskKey}" aria-label="Assigned to" onchange="personPick(this)">${personOptions('')}</select>
       </div>
       ${isVideo?`<div class="date-fields">
@@ -4183,7 +4293,48 @@ function kanbanBoard(taskKey, label, tagline, isVideo, allSeries){
       </div>
     </div>
     ${isVideo && videoView==='table' ? videoTable(taskKey, entries, allSeries) : `<div class="columns">${cols}</div>`}
+    ${archiveSection(taskKey)}
   `;
+}
+
+/* ---- Archive: tasks and videos that are no longer relevant. They leave the boards, the Overview,
+   the calendar and the counts, and wait under Archived at the bottom of their board. ---- */
+let archiveOpen = false;
+function archiveList(){ if(!Array.isArray(state.archive)) state.archive = []; return state.archive; }
+function archiveTask(k, id){
+  const t = findTask(k, id); if(!t) return;
+  const before = clone(state);
+  state.tasks[k] = state.tasks[k].filter(x=>x.id!==id);
+  archiveList().push({ k, t, at:todayStr() });
+  editingTask = null; save(); render();
+  toastUndo(`Archived · “${t.title}”`, before);
+}
+function restoreArchived(id){
+  const i = archiveList().findIndex(a=>a.t.id===id); if(i<0) return;
+  const a = archiveList()[i];
+  const k = TASKKEY_META[a.k] ? a.k : (a.k.startsWith('video-') ? 'video-other' : 'maintenance');
+  if(!state.tasks[k]) state.tasks[k] = [];
+  state.tasks[k].push(a.t); state.archive.splice(i, 1);
+  save(); render(); toast(`Back on ${boardLabel(k)} · “${a.t.title}”`);
+}
+function deleteArchived(id){
+  const a = archiveList().find(x=>x.t.id===id); if(!a) return;
+  if(!confirm(`Delete “${a.t.title}” for good?`)) return;
+  const before = clone(state);
+  state.archive = archiveList().filter(x=>x.t.id!==id); save(); render(); toastUndo('Deleted', before);
+}
+function archiveSection(taskKey){
+  const list = archiveList().filter(a=>taskKey==='video-all' ? a.k.startsWith('video-') : a.k===taskKey)
+    .sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  if(!list.length) return '';
+  return `<div class="archive-sec ${archiveOpen?'open':''}">
+    <button class="archive-head" onclick="archiveOpen=!archiveOpen; render();" aria-expanded="${archiveOpen}"><span class="chev"></span>Archived <span class="n">${list.length}</span></button>
+    ${archiveOpen ? `<div class="archive-list">${list.map(a=>`<div class="archive-row">
+        <div class="archive-main"><b>${escapeHtml(a.t.title||'Untitled')}</b><span>${escapeHtml(boardLabel(a.k))} · archived ${fmtDate(a.at)}</span></div>
+        <button class="btn-ghost" onclick="restoreArchived('${a.t.id}')">Restore</button>
+        <button class="archive-del" onclick="deleteArchived('${a.t.id}')" title="Delete for good" aria-label="Delete for good">✕</button>
+      </div>`).join('')}</div>` : ''}
+  </div>`;
 }
 
 /* ---- Content › Video Prod: series pills (All, Taste, Product, …) ---- */
@@ -6570,6 +6721,10 @@ function renderEditModal(){
         ${isVideo?'':`<div>
           <label>Due date</label>
           <input type="date" id="e-due" value="${t.due||''}">
+        </div>
+        <div>
+          <label>Repeats</label>
+          <select id="e-repeat">${REPEATS.map(([v,l])=>`<option value="${v}" ${(t.repeat||'')===v?'selected':''}>${l}</option>`).join('')}</select>
         </div>`}
         <div>
           <label>Assigned to</label>
@@ -6595,6 +6750,7 @@ function renderEditModal(){
       <div class="fmt-chips" id="e-posted">${taskPlatforms(t).map(p=>{ const d = postedOn(t)[p]; return `<button type="button" class="fmt-chip post-chip ${d?'on':''}" data-fmt="${escapeHtml(p)}" data-date="${d||''}" onclick="this.classList.toggle('on')">${escapeHtml(p)}${d?`<small>${fmtDate(d)}</small>`:''}</button>`; }).join('')}</div>`:''}`:''}
       <div class="actions">
         <button class="btn-ghost goto-btn" onclick="goToTask('${taskKey}','${id}')" title="Open the tab this task lives on">Show in ${escapeHtml(goToLabel(taskKey))} ›</button>
+        <button class="btn-ghost archive-btn" onclick="archiveTask('${taskKey}','${id}')" title="No longer relevant: take it off the boards, the Overview and the calendar. You can bring it back from Archived at the bottom of the board.">Archive</button>
         <button class="btn-ghost" onclick="cancelEditTask()">Cancel</button>
         <button class="btn-solid" id="e-save">Save</button>
       </div>
@@ -6864,6 +7020,7 @@ function render(){
         platforms: pickedChips('platform'),
         formats: pickedChips('format'),
         projects: pickedChips('project'),
+        repeat: document.getElementById('e-repeat') ? document.getElementById('e-repeat').value : undefined,
         posted: document.getElementById('e-posted') ? [...document.querySelectorAll('#e-posted .fmt-chip')].map(c=>({ p:c.dataset.fmt, on:c.classList.contains('on'), date:c.dataset.date })) : null
       });
     });
@@ -7056,7 +7213,8 @@ function bindEvents(){
         status: (document.getElementById(`f-status-${k}`)||{}).value,
         filmDue: (document.getElementById(`f-film-${k}`)||{}).value,
         editDue: (document.getElementById(`f-edit-${k}`)||{}).value,
-        assignee: (document.getElementById(`f-who-${k}`)||{}).value
+        assignee: (document.getElementById(`f-who-${k}`)||{}).value,
+        repeat: (document.getElementById(`f-repeat-${k}`)||{}).value || ''
       });
       addPanelOpen[k]=false;
     });
