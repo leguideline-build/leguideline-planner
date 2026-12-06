@@ -487,6 +487,23 @@
   .view-toggle button.on{ background:var(--ink); color:var(--white); }
   /* Research & Outreach: Chefs | PR, two tables on one page */
   .ro-split{ display:flex; gap:6px; margin:0 0 16px; }
+  /* PR: people at agencies, monthly newsletter ticks */
+  .ro-addperson{ all:unset; cursor:pointer; display:block; margin-top:5px; font-size:11px; font-weight:700; color:var(--ink-faint); }
+  .ro-addperson:hover{ color:var(--ink); }
+  tr[data-bankrow]:not(:hover) .ro-addperson{ opacity:0; }
+  @media (hover:none){ tr[data-bankrow] .ro-addperson{ opacity:1; } }
+  .ro-mail input[type=email]{ all:unset; flex:1; min-width:0; width:100%; font:inherit; color:var(--ink); text-overflow:ellipsis; }
+  .ro-mail input[type=email]::placeholder{ color:var(--ink-faint); }
+  .nl-ticks{ display:flex; gap:4px; flex-wrap:wrap; }
+  .nl-tick{ all:unset; cursor:pointer; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; border:1px solid var(--line); color:var(--ink-faint); background:var(--white); white-space:nowrap; }
+  .nl-tick.cur{ border-color:var(--ink); color:var(--ink); }
+  .nl-tick.on{ background:#d8f3d9; border-color:#d8f3d9; color:#0b7414; }
+  .nl-none{ color:var(--ink-faint); }
+  .nl-past{ font-size:11px; color:var(--ink-faint); }
+  .nl-head{ display:inline-flex; align-items:center; gap:10px; margin-left:14px; vertical-align:middle; }
+  .nl-count{ font-size:11.5px; font-weight:700; color:var(--ink-soft); }
+  .nl-count.done{ color:#0b7414; }
+  .ro-group td > .nl-head .nl-all{ all:unset; cursor:pointer; font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--ink); color:var(--ink); background:var(--white); }
   .ro-split button{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border:1px solid var(--line); border-radius:11px; font-size:13px; font-weight:700; color:var(--ink-soft); background:var(--white); }
   .ro-split button:hover{ color:var(--ink); border-color:var(--ink-faint); }
   .ro-split button.on{ color:var(--ink); border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
@@ -1331,7 +1348,7 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '05.12-b';
+const APP_VERSION = '06.12-a';
 const APP_BUILD = 202612051100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
@@ -1409,7 +1426,9 @@ const STREAM_ORDER = ['product','content','maintenance'];
 const COLS = [['backlog','Ideas'],['thisweek','This week'],['done','Done']];
 const OUTREACH_STATUS = ['Researching','Reached out','Waiting reply','Follow up','Agreed','Filmed','Declined'];
 // PR agencies: same table as the chefs, three status blocks
-const PR_STATUS = ['Researching','Reached out','Unsubscribed'];
+const PR_STATUS = ['Researching','Verified','Unsubscribed'];
+// monthly newsletter ticks start with Points of Interest No. 001
+const NEWSLETTER_START = '2026-12';
 const PR_TYPES = ['PR agency','Journalist','Other'];
 // statuses that end a conversation: no follow-up reminders
 function roClosed(st){ return ['Agreed','Declined','Filmed','Unsubscribed'].includes(st); }
@@ -1619,6 +1638,13 @@ function patchState(){
   state.places = state.places || [];
   if(!Array.isArray(state.accounts)) state.accounts = [];
   ensureOutreachColumns('outreach'); ensureOutreachColumns('pr');
+  if(!state.prMigrated1){ // PR: "Reached out" became "Verified"; one person per row, the agency under the name
+    const pst = (state.prColumns||[]).find(c=>c.id==='status');
+    if(pst && Array.isArray(pst.options) && !pst.options.includes('Verified')) pst.options = pst.options.map(o=>o==='Reached out'?'Verified':o);
+    state.pr.forEach(r=>{ if(r.status==='Reached out') r.status='Verified'; });
+    const pv = (state.prColumns||[]).find(c=>c.id==='venue'); if(pv && (pv.title==='Agency, city'||pv.title==='Place, project')) pv.title = 'Agency';
+    state.prMigrated1 = true;
+  }
   if(!Array.isArray(state.accountColumns) || !state.accountColumns.length) state.accountColumns = defaultAccountColumns();
   state.subareaOrder = state.subareaOrder || {};
   (state.ideas || []).forEach(i=>{
@@ -2789,7 +2815,7 @@ function cancelEditTask(){ editingTask = null; render(); }
 function addOutreachRow(data){
   const b = roBank;
   delete tableFilters[b];
-  const r = { id:uid(), name:data.name, venue:data.venue||'', instagram:igHandle(data.instagram), type:data.type, status:data.status||outreachStatuses(b)[0]||'Researching', priority:data.priority||'med', lastContact:'', followUp:'', notes:'' };
+  const r = { id:uid(), name:data.name, venue:data.venue||'', instagram:igHandle(data.instagram), ...(b==='pr' ? { email:data.email||'' } : {}), type:data.type, status:data.status||outreachStatuses(b)[0]||'Researching', priority:data.priority||'med', lastContact:'', followUp:'', notes:'' };
   bankRows(b).push(r);
   if(b==='outreach' && r.status==='Filmed') createFilmedTasks(r.id);
   save(); render();
@@ -4803,7 +4829,7 @@ const OUTREACH_STATUS_CLASS = { 'Agreed':'status-agreed', 'Filmed':'status-filme
 // soft pill colours per status; statuses you add get one from the spare set
 const STATUS_TINT = {
   'Researching':['#efefed','#555555'], 'Reached out':['#fcf0bd','#7d5b00'], 'Waiting reply':['#fde5cc','#9a4c00'],
-  'Follow up':['#fde0dc','#b3261e'], 'Agreed':['#e4e2ff','#2c20d0'], 'Filmed':['#d8f3d9','#0b7414'], 'Declined':['#f2f2f2','#8f8f8f'], 'Unsubscribed':['#f2f2f2','#8f8f8f']
+  'Follow up':['#fde0dc','#b3261e'], 'Agreed':['#e4e2ff','#2c20d0'], 'Filmed':['#d8f3d9','#0b7414'], 'Declined':['#f2f2f2','#8f8f8f'], 'Unsubscribed':['#f2f2f2','#8f8f8f'], 'Verified':['#d8f3d9','#0b7414']
 };
 const SPARE_TINTS = [['#dff0fa','#0f5f8c'],['#f2e2f9','#76289a'],['#dcf3ee','#14705c'],['#f5eadf','#76461c']];
 function statusTint(st){
@@ -4840,8 +4866,14 @@ function outreachCell(r, c){
   if(c.id==='name'){
     return `<div class="ro-contact">
       <input type="text" class="ro-name" value="${escapeHtml(r.name||'')}" placeholder="Name" aria-label="Name" oninput="updateOutreachField('${r.id}','name',this.value)">
-      <label class="ro-venue">${icon(PIN_ICON)}<input type="text" value="${escapeHtml(r.venue||'')}" placeholder="Place, project" aria-label="Place or project" oninput="updateOutreachField('${r.id}','venue',this.value)"></label>
+      <label class="ro-venue">${icon(PIN_ICON)}<input type="text" value="${escapeHtml(r.venue||'')}" placeholder="${roBank==='pr'?'Agency':'Place, project'}" aria-label="${roBank==='pr'?'Agency':'Place or project'}" oninput="updateOutreachField('${r.id}','venue',this.value)"></label>
+      ${roBank==='pr' ? `<button class="ro-addperson" onclick="prAddPerson('${r.id}')" title="Add another person at ${escapeHtml(r.venue||'this agency')}">＋ person at this agency</button>` : ''}
     </div>`;
+  }
+  if(c.type==='newsletter') return newsletterCell(r);
+  if(c.kind==='email'){
+    const v = String(r[c.id]||'').trim();
+    return `<div class="ro-ig ro-mail"><input type="email" value="${escapeHtml(v)}" placeholder="name@agency.com" aria-label="Email" onchange="updateBankField('${roBank}','${r.id}','${c.id}',this.value.trim()); render();">${v && v.includes('@') ? `<a href="mailto:${escapeHtml(v)}" title="Write to ${escapeHtml(v)}" aria-label="Write an email">${icon(EXT_ICON)}</a>` : ''}</div>`;
   }
   if(c.kind==='instagram'){
     const h = igHandle(r[c.id]);
@@ -4850,7 +4882,7 @@ function outreachCell(r, c){
   if(c.id==='status'){
     const list = outreachStatuses(roBank).slice();
     if(r.status && !list.includes(r.status)) list.push(r.status);
-    const stCls = { 'Agreed':'st-agreed', 'Filmed':'st-filmed', 'Reached out':'st-reached', 'Declined':'st-declined', 'Unsubscribed':'st-declined' }[r.status] || '';
+    const stCls = { 'Agreed':'st-agreed', 'Filmed':'st-filmed', 'Reached out':'st-reached', 'Declined':'st-declined', 'Unsubscribed':'st-declined', 'Verified':'st-filmed' }[r.status] || '';
     const linked = roBank==='outreach' ? filmedTasks(r) : [];
     return `<span class="ro-pill ${stCls}"><select onchange="outreachStatusChange('${r.id}',this)" aria-label="Status">
         ${list.map(o=>`<option value="${escapeHtml(o)}" ${r.status===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}
@@ -5160,12 +5192,14 @@ function groupKey(st){ return 'g-' + roBank + '-' + (String(st||'none').toLowerC
 function outreachView(){
   const b = roBank, isPr = b==='pr';
   ensureOutreachColumns(b);
-  const rows = roSortRows(bankRows(b));
+  let rows = roSortRows(bankRows(b));
+  // PR: people from the same agency sit together unless you sort by a column
+  if(isPr && !curRoSort()){ const key = r=>(r.venue||'').trim().toLowerCase() || '\uffff'; const pos = new Map(rows.map((r,i)=>[r.id,i])); rows = rows.slice().sort((a,c)=>key(a)<key(c)?-1:key(a)>key(c)?1:pos.get(a.id)-pos.get(c.id)); }
   const cols = visibleCols(b);
   const span = cols.length + 1;
   const typeCol = bankCols(b).find(c=>c.id==='type');
   const typeOpts = (typeCol && typeCol.options && typeCol.options.length) ? typeCol.options : (isPr ? PR_TYPES : ['Chef','Blogger','Other']);
-  const widthOf = id => (OUTREACH_BUILTIN.find(x=>x.id===id)||{}).w || '';
+  const widthOf = id => (isPr && PR_WIDTHS[id]) || (OUTREACH_BUILTIN.find(x=>x.id===id)||{}).w || '';
   const rowHtml = (r, closed)=>`
     <tr data-bankrow="${r.id}" data-group="${groupKey(r.status)}" class="${closed?'in-closed':''}">
       ${cols.map(c=>`<td>${outreachCell(r, c)}</td>`).join('')}
@@ -5173,18 +5207,21 @@ function outreachView(){
     </tr>`;
   let body;
   if(!rows.length){
-    body = `<tr><td colspan="${span}" class="empty-block">${isPr ? 'No PR contacts yet. Add the first agency.' : 'No contacts yet. Add the first chef or blogger.'}</td></tr>`;
+    body = `<tr><td colspan="${span}" class="empty-block">${isPr ? 'No PR contacts yet. Add the first person at an agency.' : 'No contacts yet. Add the first chef or blogger.'}</td></tr>`;
   } else if(outreachMode==='group'){
     const order = outreachStatuses(b);
     const known = order.map(st=>[st, rows.filter(r=>r.status===st)]);
     const others = rows.filter(r=>!order.includes(r.status));
     const extra = [...new Set(others.map(r=>r.status||''))].map(st=>[st, others.filter(r=>(r.status||'')===st)]);
-    const edge = { 'Agreed':'#2c20d0', 'Filmed':'#00b209', 'Reached out':'#f4c70f' };
+    const edge = { 'Agreed':'#2c20d0', 'Filmed':'#00b209', 'Reached out':'#f4c70f', 'Verified':'#00b209' };
+    const cur = newsletterMonths().slice(-1)[0];
     body = known.concat(extra).filter(([,list])=>list.length).map(([st, list], gi)=>{
       const g = groupKey(st), closed = !openGroups.has(g);
       return (gi ? `<tr class="ro-gap" aria-hidden="true"><td colspan="${span}"></td></tr>` : '') +
         `<tr class="ro-group ${closed?'closed':''}" data-grouphead="${g}" style="--gc:${edge[st]||'#c9c9c9'}"><td colspan="${span}">
           <button onclick="toggleGroup('${g}')" aria-expanded="${!closed}"><span class="chev"></span><span class="ro-gname">${escapeHtml(st||'No status')}</span><span class="n">${list.length}</span></button>
+          ${isPr && st==='Verified' ? (()=>{ const k = list.filter(r=>nlSent(r).includes(cur)).length, all = k===list.length;
+            return `<span class="nl-head"><span class="nl-count ${all?'done':''}">${monthShort(cur,true)} newsletter: ${k} of ${list.length} sent</span><button class="nl-all" onclick="markAllNewsletter('${cur}')">${all?'Untick all':'Tick all as sent'}</button></span>`; })() : ''}
         </td></tr>` + list.map(r=>rowHtml(r, closed)).join('');
     }).join('') + noMatchRow(span);
   } else {
@@ -5207,7 +5244,7 @@ function outreachView(){
         <h1>Research & Outreach</h1>
         <div class="date">${isPr ? 'PR' : 'Chefs'} · ${rows.length} contact${rows.length===1?'':'s'}</div>
       </div>
-      <div class="stream-tagline">${isPr ? 'PR agencies to share LeGuideline content with, by status.' : 'Chefs and bloggers by outreach status.'} Click a column title to sort or filter by it, or to edit the column; drag it to move it.</div>
+      <div class="stream-tagline">${isPr ? 'People at PR agencies, one per row. Once Verified, tick each month you sent them the newsletter.' : 'Chefs and bloggers by outreach status.'} Click a column title to sort or filter by it, or to edit the column; drag it to move it.</div>
     </div>
     ${split}
     <div class="board-head">
@@ -5219,7 +5256,8 @@ function outreachView(){
     <div class="add-panel ${outreachFormOpen?'open':''}">
       <div class="row">
         <input type="text" id="f-oname" placeholder="Name" />
-        <input type="text" id="f-ovenue" placeholder="${isPr ? 'Agency, city' : 'Place, project'}" />
+        <input type="text" id="f-ovenue" placeholder="${isPr ? 'Agency' : 'Place, project'}" />
+        ${isPr ? '<input type="email" id="f-oemail" placeholder="Email" />' : ''}
         <input type="text" id="f-oig" placeholder="@instagram" />
         <select id="f-otype" aria-label="Type">
           ${typeOpts.map(o=>`<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}
@@ -5239,7 +5277,7 @@ function outreachView(){
       </div>
     </div>
     ${tableFilterBar(b, { search:'Search' })}
-    <div class="table-scroll"><table class="outreach ro ${outreachMode==='group'?'grouped':''}" data-resize-id="${isPr?'pr-v2':'outreach-v2'}" data-filter-bank="${b}">
+    <div class="table-scroll"><table class="outreach ro ${outreachMode==='group'?'grouped':''}" data-resize-id="${isPr?'pr-v3':'outreach-v2'}" data-filter-bank="${b}">
       <thead><tr>
         ${cols.map(c=>outreachTh(c, widthOf(c.id) ? 'width:'+widthOf(c.id) : '')).join('')}<th data-col="del" data-noresize="1" style="width:34px"><button class="pcol-add" onclick="openBankCol('${b}',null)" title="Add column" aria-label="Add column">＋</button></th>
       </tr></thead>
@@ -5366,9 +5404,56 @@ const OUTREACH_BUILTIN = [
 function defaultOutreachColumns(b){
   return OUTREACH_BUILTIN.map(c=>{
     const x = Object.assign({}, c); delete x.w; if(x.options) x.options = x.options.slice();
-    if(b==='pr'){ if(x.id==='status') x.options = PR_STATUS.slice(); if(x.id==='type') x.options = PR_TYPES.slice(); if(x.id==='venue') x.title = 'Agency, city'; }
+    if(b==='pr'){ if(x.id==='status') x.options = PR_STATUS.slice(); if(x.id==='type') x.options = PR_TYPES.slice(); if(x.id==='venue') x.title = 'Agency'; }
     return x;
+  }).flatMap(x=>{
+    if(b!=='pr') return [x];
+    if(x.id==='instagram') return [x, { id:'email', title:'Email', type:'text', builtin:true, kind:'email' }];
+    if(x.id==='status') return [x, { id:'newsletter', title:'Newsletter', type:'newsletter', builtin:true }];
+    return [x];
   });
+}
+const PR_WIDTHS = { name:'18%', instagram:'7%', email:'15%', type:'8%', status:'11%', newsletter:'11%', priority:'7%', lastContact:'8%', followUp:'8%' };
+// newsletter months, oldest first: from No. 001 to this month
+function newsletterMonths(){
+  const out = []; const now = todayStr().slice(0,7);
+  let [y, m] = NEWSLETTER_START.split('-').map(Number);
+  while(true){ const k = `${y}-${String(m).padStart(2,'0')}`; if(k > now && out.length) break; out.push(k); if(k >= now) break; m++; if(m>12){ m=1; y++; } }
+  return out;
+}
+function monthShort(k, withYear){ const [y,m] = k.split('-').map(Number); const t = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]; return withYear ? `${t} ${y}` : t; }
+function nlSent(r){ return Array.isArray(r.newsletter) ? r.newsletter : []; }
+function toggleNewsletter(id, month){
+  const r = (state.pr||[]).find(x=>x.id===id); if(!r) return;
+  const set = nlSent(r).slice(); const i = set.indexOf(month);
+  if(i>=0) set.splice(i,1); else set.push(month);
+  r.newsletter = set.sort(); save(); render();
+}
+function markAllNewsletter(month){
+  const list = (state.pr||[]).filter(r=>r.status==='Verified');
+  const all = list.every(r=>nlSent(r).includes(month));
+  list.forEach(r=>{ const set = nlSent(r).filter(x=>x!==month); if(!all) set.push(month); r.newsletter = set.sort(); });
+  save(); render();
+}
+function newsletterCell(r){
+  const months = newsletterMonths().slice(-4), cur = months[months.length-1];
+  const sent = nlSent(r);
+  if(r.status==='Unsubscribed'){
+    const past = sent.slice(-3);
+    return past.length ? `<span class="nl-past" title="Sent before unsubscribing">${past.map(k=>'✓ '+monthShort(k)).join(' · ')}</span>` : '<span class="nl-none">—</span>';
+  }
+  if(r.status!=='Verified') return '<span class="nl-none" title="Ticks open once the contact is Verified">—</span>';
+  return `<div class="nl-ticks">${months.map(k=>{ const on = sent.includes(k);
+    return `<button class="nl-tick ${on?'on':''} ${k===cur?'cur':''}" onclick="toggleNewsletter('${r.id}','${k}')" title="${on?'Sent':'Not sent'}: ${monthShort(k,true)} newsletter" aria-pressed="${on}">${on?'✓ ':''}${monthShort(k)}</button>`; }).join('')}</div>`;
+}
+// one more person at the same agency, right under this one
+function prAddPerson(id){
+  const src = (state.pr||[]).find(x=>x.id===id); if(!src) return;
+  const r = { id:uid(), name:'', venue:src.venue||'', instagram:'', email:'', type:src.type, status:src.status, priority:src.priority||'med', lastContact:'', followUp:'', notes:'' };
+  state.pr.splice(state.pr.indexOf(src)+1, 0, r);
+  delete tableFilters.pr; openGroups.add(groupKey(r.status));
+  save(); render();
+  setTimeout(()=>{ const el = document.querySelector(`tr[data-bankrow="${r.id}"] .ro-name`); if(el) el.focus(); }, 30);
 }
 // make sure every built-in column is in the list (older planners only stored the extra ones)
 function ensureOutreachColumns(b){
@@ -5379,9 +5464,11 @@ function ensureOutreachColumns(b){
   // an Instagram column you made yourself becomes the handle column (no duplicate)
   const ownInsta = cols.find(c=>c.id!=='instagram' && /insta/i.test(c.title||''));
   if(ownInsta && ownInsta.kind!=='instagram') ownInsta.kind = 'instagram';
+  const ownEmail = b==='pr' && cols.find(c=>c.id!=='email' && /e-?mail/i.test(c.title||''));
+  if(ownEmail && ownEmail.kind!=='email') ownEmail.kind = 'email';
   const defs = defaultOutreachColumns(b);
   defs.forEach((d,i)=>{
-    if(cols.some(c=>c.id===d.id) || (d.id==='instagram' && ownInsta)) return;
+    if(cols.some(c=>c.id===d.id) || (d.id==='instagram' && ownInsta) || (d.id==='email' && ownEmail)) return;
     let at = 0; // right after the built-in column that comes before it
     for(let j=i-1;j>=0;j--){ const k = cols.findIndex(c=>c.id===defs[j].id); if(k>=0){ at = k+1; break; } }
     cols.splice(at, 0, d);
@@ -5604,7 +5691,7 @@ function filterableCols(b){ return bankCols(b).filter(c=>!c.hidden); }
 function filterColIds(b){
   const saved = state.tableFilterCols && state.tableFilterCols[b];
   if(Array.isArray(saved)) return saved;
-  return visibleCols(b).filter(c=>['select','status','priority'].includes(c.type)).map(c=>c.id);
+  return visibleCols(b).filter(c=>['select','status','priority','newsletter'].includes(c.type)).map(c=>c.id);
 }
 function addTableFilterCol(b, id){
   state.tableFilterCols = state.tableFilterCols || {};
@@ -5625,6 +5712,7 @@ function rowPasses(b, r){
   for(const [id, v] of Object.entries(f.cols)){
     const col = cols.find(c=>c.id===id);
     if(!v || !col) continue;
+    if(col.type==='newsletter'){ const on = nlSent(r).includes(newsletterMonths().slice(-1)[0]); if(v==='sent' ? !on : v==='notsent' ? (on || r.status!=='Verified') : false) return false; continue; }
     const rv = r[id]===undefined || r[id]===null ? '' : String(r[id]);
     if(v==='__empty'){ if(rv!=='') return false; continue; }
     if(col.type==='date'){ if(!dateBucketOk(rv, v)) return false; continue; }
@@ -5642,6 +5730,7 @@ function noMatchRow(span){ return `<tr class="no-match" style="display:none"><td
 // opts: { search:'placeholder', right:'html at the far right', cls:'extra class' }
 function filterOptions(b, c){
   if(c.type==='status') return outreachStatuses(b).map(x=>[x,x]);
+  if(c.type==='newsletter'){ const m = monthShort(newsletterMonths().slice(-1)[0]); return [['sent',`Sent in ${m}`],['notsent',`Not sent in ${m}`]]; }
   if(c.type==='priority') return [['high','High'],['med','Med'],['low','Low']];
   if(c.type==='date') return DATE_BUCKETS;
   const set = (c.options||[]).slice();
@@ -6634,7 +6723,8 @@ function bindEvents(){
     el.addEventListener('click', ()=>{
       const name = document.getElementById('f-oname').value;
       if(!name.trim()) return;
-      addOutreachRow({ name, venue: document.getElementById('f-ovenue').value, instagram: document.getElementById('f-oig').value, type: document.getElementById('f-otype').value, status: document.getElementById('f-ostatus').value, priority: document.getElementById('f-opriority').value });
+      const em = document.getElementById('f-oemail');
+      addOutreachRow({ name, venue: document.getElementById('f-ovenue').value, instagram: document.getElementById('f-oig').value, email: em ? em.value.trim() : '', type: document.getElementById('f-otype').value, status: document.getElementById('f-ostatus').value, priority: document.getElementById('f-opriority').value });
       outreachFormOpen=false;
     });
   });
