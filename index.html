@@ -485,6 +485,13 @@
   .view-toggle button svg{ width:14px; height:14px; }
   .view-toggle button:hover{ color:var(--ink); }
   .view-toggle button.on{ background:var(--ink); color:var(--white); }
+  /* Research & Outreach: Chefs | PR, two tables on one page */
+  .ro-split{ display:flex; gap:6px; margin:0 0 16px; }
+  .ro-split button{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border:1px solid var(--line); border-radius:11px; font-size:13px; font-weight:700; color:var(--ink-soft); background:var(--white); }
+  .ro-split button:hover{ color:var(--ink); border-color:var(--ink-faint); }
+  .ro-split button.on{ color:var(--ink); border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .ro-split-n{ font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; background:var(--line-soft); color:var(--ink-soft); }
+  .ro-split button.on .ro-split-n{ background:var(--ink); color:var(--white); }
   .view-toggle button:focus-visible{ outline:2px solid #0c2dba; outline-offset:2px; }
 
   /* video table */
@@ -1324,7 +1331,7 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '05.12-a';
+const APP_VERSION = '05.12-b';
 const APP_BUILD = 202612051100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
@@ -1401,6 +1408,11 @@ const STREAM_DEF = {
 const STREAM_ORDER = ['product','content','maintenance'];
 const COLS = [['backlog','Ideas'],['thisweek','This week'],['done','Done']];
 const OUTREACH_STATUS = ['Researching','Reached out','Waiting reply','Follow up','Agreed','Filmed','Declined'];
+// PR agencies: same table as the chefs, three status blocks
+const PR_STATUS = ['Researching','Reached out','Unsubscribed'];
+const PR_TYPES = ['PR agency','Journalist','Other'];
+// statuses that end a conversation: no follow-up reminders
+function roClosed(st){ return ['Agreed','Declined','Filmed','Unsubscribed'].includes(st); }
 
 const TASKKEY_META = {
   'product-legops': {label:'LeG Ops', stream:'product', subarea:'legops'},
@@ -1520,6 +1532,7 @@ function defaultState(){
     tasks: Object.assign({ 'product-legops':[], 'product-uiux':[], 'product-ai':[], 'product-launches':[], 'maintenance':[] },
       Object.fromEntries(VIDEO_SERIES.map(([key])=>['video-'+key, []]))),
     outreach: [],
+    pr: [],
     ideas: [],
     places: [],
     accounts: [],
@@ -1558,6 +1571,10 @@ let state = null;
 let view = { stream:'overview', subarea:null };
 let addPanelOpen = {};
 let outreachFormOpen = false;
+// Research & Outreach shows one of two tables: 'outreach' (chefs) or 'pr' (PR agencies)
+let roBank = (()=>{ try{ return localStorage.getItem('leguideline-outreach-bank')==='pr' ? 'pr' : 'outreach'; }catch(e){ return 'outreach'; } })();
+function setRoBankQuiet(b){ roBank = b==='pr' ? 'pr' : 'outreach'; try{ localStorage.setItem('leguideline-outreach-bank', roBank); }catch(e){} }
+function setRoBank(b){ if(b===roBank) return; setRoBankQuiet(b); outreachFormOpen = false; closeColMenu(); render(); }
 let placeFormOpen = false;
 
 async function load(){
@@ -1589,6 +1606,8 @@ function patchState(){
   }
   state.outreach = state.outreach || [];
   state.outreach.forEach(r=>{ if(r.priority===undefined) r.priority='med'; if(r.venue===undefined) r.venue=''; });
+  if(!Array.isArray(state.pr)) state.pr = [];
+  state.pr.forEach(r=>{ if(r.priority===undefined) r.priority='med'; if(r.venue===undefined) r.venue=''; });
   // Video Prod: "Ready" is gone from the dropdown, ready videos go back to Backlog
   VIDEO_SERIES.forEach(([k])=>{ (state.tasks['video-'+k]||[]).forEach(t=>{ if(t.status==='ready') t.status='backlog'; }); });
   // manual card order (drag up and down)
@@ -1599,7 +1618,7 @@ function patchState(){
   state.ideas = state.ideas || [];
   state.places = state.places || [];
   if(!Array.isArray(state.accounts)) state.accounts = [];
-  ensureOutreachColumns();
+  ensureOutreachColumns('outreach'); ensureOutreachColumns('pr');
   if(!Array.isArray(state.accountColumns) || !state.accountColumns.length) state.accountColumns = defaultAccountColumns();
   state.subareaOrder = state.subareaOrder || {};
   (state.ideas || []).forEach(i=>{
@@ -1654,11 +1673,11 @@ function contentCount(s){
   if(!s) return 0;
   let n = 0;
   Object.values(s.tasks||{}).forEach(a=>{ n += (a||[]).length; });
-  return n + (s.outreach||[]).length + (s.ideas||[]).length + (s.places||[]).length + (s.accounts||[]).length;
+  return n + (s.outreach||[]).length + (s.pr||[]).length + (s.ideas||[]).length + (s.places||[]).length + (s.accounts||[]).length;
 }
 function contentSummary(s){
   const t = Object.values((s&&s.tasks)||{}).reduce((n,a)=>n+(a||[]).length,0);
-  return `${t} tasks · ${(s.outreach||[]).length} contacts · ${(s.ideas||[]).length} ideas · ${(s.places||[]).length} places · ${(s.accounts||[]).length} accounts`;
+  return `${t} tasks · ${(s.outreach||[]).length} contacts · ${(s.pr||[]).length} PR · ${(s.ideas||[]).length} ideas · ${(s.places||[]).length} places · ${(s.accounts||[]).length} accounts`;
 }
 
 // three-way merge: base = last agreed state, l = this device, r = cloud
@@ -2114,11 +2133,11 @@ function collectDueItems(period){
     });
   });
 
-  state.outreach.forEach(r=>{
-    if(!['Agreed','Declined','Filmed'].includes(r.status) && inPeriod(r.followUp)){
-      items.push({ title:(r.name||'Untitled contact') + (r.venue?' · '+r.venue:'') + ' — follow up', meta:'Research & Outreach', due:r.followUp, stream:'content', subarea:'outreach', priority:r.priority, who:'', ref:['outreach', r.id, ''] });
+  [['outreach','Research & Outreach · Chefs'],['pr','Research & Outreach · PR']].forEach(([b, label])=>(state[b]||[]).forEach(r=>{
+    if(!roClosed(r.status) && inPeriod(r.followUp)){
+      items.push({ title:(r.name||'Untitled contact') + (r.venue?' · '+r.venue:'') + ' — follow up', meta:label, due:r.followUp, stream:'content', subarea:'outreach:'+b, priority:r.priority, who:'', ref:[b, r.id, ''] });
     }
-  });
+  }));
 
   state.ideas.forEach(i=>{
     if(!i.done && inPeriod(i.due)){
@@ -2134,15 +2153,15 @@ function collectDueItems(period){
 function dueCheck(d){
   if(!d.ref) return '';
   const [k, id, step] = d.ref;
-  const what = step==='Film' ? 'filming' : step==='Montage' ? 'montage' : step==='Publish' ? 'publishing' : k==='outreach' ? 'the follow-up' : 'this';
+  const what = step==='Film' ? 'filming' : step==='Montage' ? 'montage' : step==='Publish' ? 'publishing' : (k==='outreach'||k==='pr') ? 'the follow-up' : 'this';
   return `<input type="checkbox" class="due-check" title="Mark ${what} as done" aria-label="Mark ${escapeHtml(what)} done: ${escapeHtml(d.title)}" onclick="closeDueItem('${k}','${id}','${step}', event)">`;
 }
 function closeDueItem(k, id, step, ev){
   if(ev) ev.stopPropagation();
   const before = clone(state);
   let msg = '';
-  if(k==='outreach'){
-    const r = state.outreach.find(x=>x.id===id); if(!r) return;
+  if(k==='outreach' || k==='pr'){
+    const r = (state[k]||[]).find(x=>x.id===id); if(!r) return;
     r.lastContact = todayStr(); r.followUp = '';
     msg = `Followed up with ${r.name||'contact'} · last contact set to today`;
   } else if(k==='ideas'){
@@ -2768,17 +2787,18 @@ function cancelEditTask(){ editingTask = null; render(); }
 
 /* ---- outreach ---- */
 function addOutreachRow(data){
-  delete tableFilters.outreach;
-  const r = { id:uid(), name:data.name, venue:data.venue||'', instagram:igHandle(data.instagram), type:data.type, status:data.status||outreachStatuses()[0]||'Researching', priority:data.priority||'med', lastContact:'', followUp:'', notes:'' };
-  state.outreach.push(r);
-  if(r.status==='Filmed') createFilmedTasks(r.id);
+  const b = roBank;
+  delete tableFilters[b];
+  const r = { id:uid(), name:data.name, venue:data.venue||'', instagram:igHandle(data.instagram), type:data.type, status:data.status||outreachStatuses(b)[0]||'Researching', priority:data.priority||'med', lastContact:'', followUp:'', notes:'' };
+  bankRows(b).push(r);
+  if(b==='outreach' && r.status==='Filmed') createFilmedTasks(r.id);
   save(); render();
 }
 function updateOutreachField(id, field, value){
-  const row=state.outreach.find(r=>r.id===id); if(!row) return;
+  const row=state.outreach.find(r=>r.id===id) || (state.pr||[]).find(r=>r.id===id); if(!row) return;
   row[field]=value; save();
 }
-function delOutreachRow(id){ state.outreach=state.outreach.filter(r=>r.id!==id); save(); render(); }
+function delOutreachRow(id){ state.outreach=state.outreach.filter(r=>r.id!==id); state.pr=(state.pr||[]).filter(r=>r.id!==id); save(); render(); }
 
 /* ---- ideas ---- */
 let ideaPanelOpen = false;
@@ -2843,7 +2863,7 @@ function renderNav(){
     const keys = streamTaskKeys(k);
     let open = 0;
     keys.forEach(tk=>{ if(state.tasks[tk]) open += state.tasks[tk].filter(t=>t.status!=='done').length; });
-    if(k==='content') open += state.outreach.filter(r=>r.status!=='Agreed' && r.status!=='Declined').length;
+    if(k==='content') open += state.outreach.filter(r=>r.status!=='Agreed' && r.status!=='Declined').length + (state.pr||[]).filter(r=>!roClosed(r.status)).length;
     const t = navDropTargets(k);
     const single = t.plain.length===1 && !t.groups.length ? t.plain[0][0] : '';
     const first = single || (t.plain[0]||[])[0] || '';
@@ -3467,7 +3487,7 @@ function renderRenameModal(){
     </div>
   </div>`;
 }
-function openContact(name){ tableFilters.outreach = { q:name, cols:{} }; (state.outreach||[]).filter(r=>(r.name||'')===name).forEach(r=>openGroups.add(groupKey(r.status))); view = { stream:'content', subarea:'outreach' }; render(); }
+function openContact(name){ setRoBankQuiet('outreach'); tableFilters.outreach = { q:name, cols:{} }; (state.outreach||[]).filter(r=>(r.name||'')===name).forEach(r=>openGroups.add(groupKey(r.status))); view = { stream:'content', subarea:'outreach' }; render(); }
 // platform tags you can tap to mark where the video is already out
 function platTags(k, t){
   const pm = postedOn(t);
@@ -3582,7 +3602,7 @@ function phoneHome(){
 }
 function phoneHubCount(sa){
   const open = k => (state.tasks[k]||[]).filter(t=>t.status!=='done');
-  if(sa.type==='outreach'){ const all = state.outreach||[]; const act = all.filter(r=>!['Agreed','Declined','Filmed'].includes(r.status)).length; return [all.length, `${act} in progress`]; }
+  if(sa.type==='outreach'){ const all = state.outreach||[]; const act = all.filter(r=>!['Agreed','Declined','Filmed'].includes(r.status)).length; const pr = (state.pr||[]).length; return [all.length, `${act} in progress${pr?` · ${pr} PR`:''}`]; }
   if(sa.type==='videoprod'){ let n = 0, wk = 0; VIDEO_SERIES.forEach(([x])=>open('video-'+x).forEach(t=>{ n++; if(t.status==='thisweek') wk++; })); return [n, `${wk} this week`]; }
   if(sa.type==='ideas'){ const o = (state.ideas||[]).filter(i=>i.status!=='done'); return [o.length, 'open ideas']; }
   if(sa.type==='places'){ const r = bankRows('places'); const up = placeVisits().filter(v=>v.date && v.date>=todayStr()).length; return [r.length, up ? `${up} visit${up===1?'':'s'} planned` : 'places']; }
@@ -4783,7 +4803,7 @@ const OUTREACH_STATUS_CLASS = { 'Agreed':'status-agreed', 'Filmed':'status-filme
 // soft pill colours per status; statuses you add get one from the spare set
 const STATUS_TINT = {
   'Researching':['#efefed','#555555'], 'Reached out':['#fcf0bd','#7d5b00'], 'Waiting reply':['#fde5cc','#9a4c00'],
-  'Follow up':['#fde0dc','#b3261e'], 'Agreed':['#e4e2ff','#2c20d0'], 'Filmed':['#d8f3d9','#0b7414'], 'Declined':['#f2f2f2','#8f8f8f']
+  'Follow up':['#fde0dc','#b3261e'], 'Agreed':['#e4e2ff','#2c20d0'], 'Filmed':['#d8f3d9','#0b7414'], 'Declined':['#f2f2f2','#8f8f8f'], 'Unsubscribed':['#f2f2f2','#8f8f8f']
 };
 const SPARE_TINTS = [['#dff0fa','#0f5f8c'],['#f2e2f9','#76289a'],['#dcf3ee','#14705c'],['#f5eadf','#76461c']];
 function statusTint(st){
@@ -4807,13 +4827,13 @@ function roDateCell(r, c){
   const raw = r[c.id]||'';
   const v = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : '';
   const t0 = todayStr();
-  const closed = ['Agreed','Declined','Filmed'].includes(r.status);
+  const closed = roClosed(r.status);
   const cls = !v ? 'empty' : (c.id==='followUp' && !closed && v<t0) ? 'overdue' : v===t0 ? 'today' : v>t0 ? 'ahead' : '';
   const t = escapeHtml(c.title);
   return `<div class="ro-date ${cls}">
     <div class="ro-date-main">${v ? fmtDate(v) : '—'}</div>${v ? `<div class="ro-date-rel">${relDate(v)}</div>` : ''}
-    <input type="date" value="${v}" aria-label="${t}" onclick="try{this.showPicker()}catch(e){}" onchange="updateBankField('outreach','${r.id}','${c.id}',this.value); render();">
-    ${v ? `<button class="ro-date-x" title="Clear date" aria-label="Clear ${t}" onclick="updateBankField('outreach','${r.id}','${c.id}',''); render();">×</button>` : ''}
+    <input type="date" value="${v}" aria-label="${t}" onclick="try{this.showPicker()}catch(e){}" onchange="updateBankField('${roBank}','${r.id}','${c.id}',this.value); render();">
+    ${v ? `<button class="ro-date-x" title="Clear date" aria-label="Clear ${t}" onclick="updateBankField('${roBank}','${r.id}','${c.id}',''); render();">×</button>` : ''}
   </div>`;
 }
 function outreachCell(r, c){
@@ -4828,16 +4848,16 @@ function outreachCell(r, c){
     return `<div class="ro-ig"><span class="at">@</span><input type="text" value="${escapeHtml(h)}" placeholder="handle" aria-label="Instagram handle" onchange="setIgHandle('${r.id}','${c.id}',this)">${h ? `<a href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener" title="Open @${escapeHtml(h)} on Instagram" aria-label="Open on Instagram">${icon(EXT_ICON)}</a>` : ''}</div>`;
   }
   if(c.id==='status'){
-    const list = outreachStatuses().slice();
+    const list = outreachStatuses(roBank).slice();
     if(r.status && !list.includes(r.status)) list.push(r.status);
-    const stCls = { 'Agreed':'st-agreed', 'Filmed':'st-filmed', 'Reached out':'st-reached', 'Declined':'st-declined' }[r.status] || '';
-    const linked = filmedTasks(r);
+    const stCls = { 'Agreed':'st-agreed', 'Filmed':'st-filmed', 'Reached out':'st-reached', 'Declined':'st-declined', 'Unsubscribed':'st-declined' }[r.status] || '';
+    const linked = roBank==='outreach' ? filmedTasks(r) : [];
     return `<span class="ro-pill ${stCls}"><select onchange="outreachStatusChange('${r.id}',this)" aria-label="Status">
         ${list.map(o=>`<option value="${escapeHtml(o)}" ${r.status===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}
         <option value="__edit">Edit statuses…</option>
       </select></span>
       ${linked.length ? `<button class="ro-linked" onclick="openFilmedTasks('${r.id}')" title="Open these tasks">${linked.filter(x=>x.done).length} of ${linked.length} tasks done</button>`
-        : r.status==='Filmed' ? `<button class="ro-linked" onclick="createFilmedTasks('${r.id}'); render();" title="Add main teaser, additional teasers 1–${FILMED_TEASERS}, full TALK and check the route card">＋ Add video tasks</button>` : ''}
+        : (roBank==='outreach' && r.status==='Filmed') ? `<button class="ro-linked" onclick="createFilmedTasks('${r.id}'); render();" title="Add main teaser, additional teasers 1–${FILMED_TEASERS}, full TALK and check the route card">＋ Add video tasks</button>` : ''}
       ${linked.length ? `<button class="ro-linked" onclick="addTeaserForContact('${r.id}')" title="Add one more additional teaser for ${escapeHtml(r.name||'this contact')}">＋ teaser</button>` : ''}`;
   }
   if(c.id==='priority'){
@@ -4849,13 +4869,14 @@ function outreachCell(r, c){
     </select>`;
   }
   if(c.type==='date') return roDateCell(r, c);
-  if(c.type==='select') return bankCell('outreach', r, c);
+  if(c.type==='select') return bankCell(roBank, r, c);
   const v = r[c.id]===undefined ? '' : String(r[c.id]);
-  return `<input type="text" value="${escapeHtml(v)}" placeholder="${c.id==='notes'?'Add a note…':''}" oninput="updateBankField('outreach','${r.id}','${c.id}',this.value)" aria-label="${escapeHtml(c.title)}">`;
+  return `<input type="text" value="${escapeHtml(v)}" placeholder="${c.id==='notes'?'Add a note…':''}" oninput="updateBankField('${roBank}','${r.id}','${c.id}',this.value)" aria-label="${escapeHtml(c.title)}">`;
 }
 function outreachStatusChange(id, el){
-  const r = state.outreach.find(x=>x.id===id); if(!r) return;
-  if(el.value==='__edit'){ el.value = r.status; openBankCol('outreach','status'); return; }
+  const r = bankRows(roBank).find(x=>x.id===id); if(!r) return;
+  if(el.value==='__edit'){ el.value = r.status; openBankCol(roBank,'status'); return; }
+  if(roBank!=='outreach'){ updateOutreachField(id, 'status', el.value); render(); return; }
   const wasFilmed = r.status==='Filmed';
   const before = clone(state);
   updateOutreachField(id, 'status', el.value);
@@ -5046,21 +5067,24 @@ function openFilmedTasks(id){
 }
 
 /* ---- Research & Outreach: click a column title to sort or filter by it ---- */
-let roSort = (()=>{ try{ return JSON.parse(localStorage.getItem('leguideline-outreach-sort')||'null'); }catch(e){ return null; } })();
+// one sort per table (chefs, PR)
+let roSorts = (()=>{ try{ return JSON.parse(localStorage.getItem('leguideline-outreach-sorts')||'null') || { outreach: JSON.parse(localStorage.getItem('leguideline-outreach-sort')||'null') }; }catch(e){ return {}; } })();
+function curRoSort(){ return roSorts[roBank] || null; }
 function setRoSort(col, dir){
-  roSort = dir ? { col, dir } : null;
-  try{ localStorage.setItem('leguideline-outreach-sort', JSON.stringify(roSort)); }catch(e){}
+  roSorts[roBank] = dir ? { col, dir } : null;
+  try{ localStorage.setItem('leguideline-outreach-sorts', JSON.stringify(roSorts)); }catch(e){}
   closeColMenu(); render();
 }
 function roSortVal(r, c){
   const v = r[c.id];
   if(c.type==='priority') return { high:0, med:1, low:2 }[v||'med'];
-  if(c.type==='status'){ const i = outreachStatuses().indexOf(v); return i<0 ? 99 : i; }
+  if(c.type==='status'){ const i = outreachStatuses(roBank).indexOf(v); return i<0 ? 99 : i; }
   return String(v||'').toLowerCase();
 }
 function roSortRows(rows){
+  const roSort = curRoSort();
   if(!roSort) return rows;
-  const c = bankCols('outreach').find(x=>x.id===roSort.col); if(!c) return rows;
+  const c = bankCols(roBank).find(x=>x.id===roSort.col); if(!c) return rows;
   return rows.slice().sort((a,b)=>{
     const x = roSortVal(a,c), y = roSortVal(b,c);
     const ex = x==='', ey = y==='';
@@ -5070,10 +5094,11 @@ function roSortRows(rows){
 }
 const FUNNEL_ICON = '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" stroke-linejoin="round"/>';
 function outreachTh(c, extraStyle){
-  const f = getTF('outreach');
+  const f = getTF(roBank);
   const filtered = !!f.cols[c.id];
+  const roSort = curRoSort();
   const sorted = roSort && roSort.col===c.id;
-  return `<th data-col="${c.id}" data-colkey="outreach:${c.id}" draggable="true" ${extraStyle?`style="${extraStyle}"`:''} class="${filtered||sorted?'th-active':''}">
+  return `<th data-col="${c.id}" data-colkey="${roBank}:${c.id}" draggable="true" ${extraStyle?`style="${extraStyle}"`:''} class="${filtered||sorted?'th-active':''}">
     <button class="pcol-head" onclick="openColMenu('${c.id}', this, event)" title="Sort, filter or edit · drag to move">${icon(COLTYPE_ICON[c.type]||COLTYPE_ICON.text)}${escapeHtml(c.title)}${sorted?`<span class="arr">${roSort.dir>0?'▲':'▼'}</span>`:''}${filtered?`<span class="th-funnel">${icon(FUNNEL_ICON)}</span>`:''}</button>
   </th>`;
 }
@@ -5083,10 +5108,11 @@ function openColMenu(colId, btn, ev){
   const was = document.querySelector(`.col-menu[data-col="${colId}"]`);
   closeColMenu();
   if(was) return; // second click closes it
-  const b = 'outreach';
+  const b = roBank;
   const c = bankCols(b).find(x=>x.id===colId); if(!c) return;
   const f = getTF(b), v = f.cols[colId] || '';
   const [up, down] = c.type==='date' ? ['Oldest first','Newest first'] : c.type==='priority' ? ['High first','Low first'] : c.type==='status' ? ['Status order','Reverse status order'] : ['A to Z','Z to A'];
+  const roSort = curRoSort();
   const sd = roSort && roSort.col===colId ? roSort.dir : 0;
   const m = document.createElement('div');
   m.className = 'col-menu'; m.dataset.col = colId;
@@ -5130,14 +5156,15 @@ function setOutreachMode(m){ outreachMode = m; try{ localStorage.setItem('leguid
 // status blocks start closed: only the ones opened since the Content tab was last clicked are open
 let openGroups = new Set();
 function toggleGroup(g){ if(openGroups.has(g)) openGroups.delete(g); else openGroups.add(g); render(); }
-function groupKey(st){ return 'g-' + (String(st||'none').toLowerCase().replace(/[^a-z0-9]+/g,'-') || 'none'); }
+function groupKey(st){ return 'g-' + roBank + '-' + (String(st||'none').toLowerCase().replace(/[^a-z0-9]+/g,'-') || 'none'); }
 function outreachView(){
-  ensureOutreachColumns();
-  const rows = roSortRows(state.outreach);
-  const cols = visibleCols('outreach');
+  const b = roBank, isPr = b==='pr';
+  ensureOutreachColumns(b);
+  const rows = roSortRows(bankRows(b));
+  const cols = visibleCols(b);
   const span = cols.length + 1;
-  const typeCol = bankCols('outreach').find(c=>c.id==='type');
-  const typeOpts = (typeCol && typeCol.options && typeCol.options.length) ? typeCol.options : ['Chef','Blogger','Other'];
+  const typeCol = bankCols(b).find(c=>c.id==='type');
+  const typeOpts = (typeCol && typeCol.options && typeCol.options.length) ? typeCol.options : (isPr ? PR_TYPES : ['Chef','Blogger','Other']);
   const widthOf = id => (OUTREACH_BUILTIN.find(x=>x.id===id)||{}).w || '';
   const rowHtml = (r, closed)=>`
     <tr data-bankrow="${r.id}" data-group="${groupKey(r.status)}" class="${closed?'in-closed':''}">
@@ -5146,9 +5173,9 @@ function outreachView(){
     </tr>`;
   let body;
   if(!rows.length){
-    body = `<tr><td colspan="${span}" class="empty-block">No contacts yet. Add the first chef or blogger.</td></tr>`;
+    body = `<tr><td colspan="${span}" class="empty-block">${isPr ? 'No PR contacts yet. Add the first agency.' : 'No contacts yet. Add the first chef or blogger.'}</td></tr>`;
   } else if(outreachMode==='group'){
-    const order = outreachStatuses();
+    const order = outreachStatuses(b);
     const known = order.map(st=>[st, rows.filter(r=>r.status===st)]);
     const others = rows.filter(r=>!order.includes(r.status));
     const extra = [...new Set(others.map(r=>r.status||''))].map(st=>[st, others.filter(r=>(r.status||'')===st)]);
@@ -5168,14 +5195,21 @@ function outreachView(){
       <button class="${outreachMode==='list'?'on':''}" role="tab" aria-selected="${outreachMode==='list'}" onclick="setOutreachMode('list')">${icon(TABLE_ICON)}List</button>
     </div>`;
 
+  const nChefs = (state.outreach||[]).length, nPr = (state.pr||[]).length;
+  const split = `<div class="ro-split" role="tablist" aria-label="Contacts">
+      <button class="${!isPr?'on':''}" role="tab" aria-selected="${!isPr}" onclick="setRoBank('outreach')">Chefs<span class="ro-split-n">${nChefs}</span></button>
+      <button class="${isPr?'on':''}" role="tab" aria-selected="${isPr}" onclick="setRoBank('pr')">PR<span class="ro-split-n">${nPr}</span></button>
+    </div>`;
+
   return `
     <div class="topbar">
       <div>
         <h1>Research & Outreach</h1>
-        <div class="date">${rows.length} contact${rows.length===1?'':'s'}</div>
+        <div class="date">${isPr ? 'PR' : 'Chefs'} · ${rows.length} contact${rows.length===1?'':'s'}</div>
       </div>
-      <div class="stream-tagline">Chefs and bloggers by outreach status. Click a column title to sort or filter by it, or to edit the column; drag it to move it.</div>
+      <div class="stream-tagline">${isPr ? 'PR agencies to share LeGuideline content with, by status.' : 'Chefs and bloggers by outreach status.'} Click a column title to sort or filter by it, or to edit the column; drag it to move it.</div>
     </div>
+    ${split}
     <div class="board-head">
       ${seg}
       <div class="board-actions">
@@ -5185,13 +5219,13 @@ function outreachView(){
     <div class="add-panel ${outreachFormOpen?'open':''}">
       <div class="row">
         <input type="text" id="f-oname" placeholder="Name" />
-        <input type="text" id="f-ovenue" placeholder="Place, project" />
+        <input type="text" id="f-ovenue" placeholder="${isPr ? 'Agency, city' : 'Place, project'}" />
         <input type="text" id="f-oig" placeholder="@instagram" />
         <select id="f-otype" aria-label="Type">
           ${typeOpts.map(o=>`<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}
         </select>
         <select id="f-ostatus" aria-label="Status">
-          ${outreachStatuses().map(o=>`<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}
+          ${outreachStatuses(b).map(o=>`<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}
         </select>
         <select id="f-opriority" aria-label="Priority">
           <option value="high">High priority</option>
@@ -5204,10 +5238,10 @@ function outreachView(){
         <button class="btn-solid" data-outreachsubmit="1">Add contact</button>
       </div>
     </div>
-    ${tableFilterBar('outreach', { search:'Search' })}
-    <div class="table-scroll"><table class="outreach ro ${outreachMode==='group'?'grouped':''}" data-resize-id="outreach-v2" data-filter-bank="outreach">
+    ${tableFilterBar(b, { search:'Search' })}
+    <div class="table-scroll"><table class="outreach ro ${outreachMode==='group'?'grouped':''}" data-resize-id="${isPr?'pr-v2':'outreach-v2'}" data-filter-bank="${b}">
       <thead><tr>
-        ${cols.map(c=>outreachTh(c, widthOf(c.id) ? 'width:'+widthOf(c.id) : '')).join('')}<th data-col="del" data-noresize="1" style="width:34px"><button class="pcol-add" onclick="openBankCol('outreach',null)" title="Add column" aria-label="Add column">＋</button></th>
+        ${cols.map(c=>outreachTh(c, widthOf(c.id) ? 'width:'+widthOf(c.id) : '')).join('')}<th data-col="del" data-noresize="1" style="width:34px"><button class="pcol-add" onclick="openBankCol('${b}',null)" title="Add column" aria-label="Add column">＋</button></th>
       </tr></thead>
       <tbody>${body}</tbody>
     </table></div>
@@ -5329,15 +5363,23 @@ const OUTREACH_BUILTIN = [
   { id:'followUp', title:'Follow up', type:'date', builtin:true, w:'10%' },
   { id:'notes', title:'Notes', type:'text', builtin:true }
 ];
-function defaultOutreachColumns(){ return OUTREACH_BUILTIN.map(c=>{ const x = Object.assign({}, c); delete x.w; if(x.options) x.options = x.options.slice(); return x; }); }
+function defaultOutreachColumns(b){
+  return OUTREACH_BUILTIN.map(c=>{
+    const x = Object.assign({}, c); delete x.w; if(x.options) x.options = x.options.slice();
+    if(b==='pr'){ if(x.id==='status') x.options = PR_STATUS.slice(); if(x.id==='type') x.options = PR_TYPES.slice(); if(x.id==='venue') x.title = 'Agency, city'; }
+    return x;
+  });
+}
 // make sure every built-in column is in the list (older planners only stored the extra ones)
-function ensureOutreachColumns(){
-  if(!Array.isArray(state.outreachColumns)) state.outreachColumns = [];
-  const cols = state.outreachColumns;
+function ensureOutreachColumns(b){
+  b = b==='pr' ? 'pr' : 'outreach';
+  const key = b==='pr' ? 'prColumns' : 'outreachColumns';
+  if(!Array.isArray(state[key])) state[key] = [];
+  const cols = state[key];
   // an Instagram column you made yourself becomes the handle column (no duplicate)
   const ownInsta = cols.find(c=>c.id!=='instagram' && /insta/i.test(c.title||''));
   if(ownInsta && ownInsta.kind!=='instagram') ownInsta.kind = 'instagram';
-  const defs = defaultOutreachColumns();
+  const defs = defaultOutreachColumns(b);
   defs.forEach((d,i)=>{
     if(cols.some(c=>c.id===d.id) || (d.id==='instagram' && ownInsta)) return;
     let at = 0; // right after the built-in column that comes before it
@@ -5345,22 +5387,24 @@ function ensureOutreachColumns(){
     cols.splice(at, 0, d);
   });
   const st = cols.find(c=>c.id==='status');
-  if(st && !(Array.isArray(st.options) && st.options.length)) st.options = OUTREACH_STATUS.slice();
+  if(st && !(Array.isArray(st.options) && st.options.length)) st.options = (b==='pr' ? PR_STATUS : OUTREACH_STATUS).slice();
   const nm = cols.find(c=>c.id==='name');
   if(nm && !nm.contactTitle){ if(nm.title==='Name') nm.title = 'Contact'; nm.contactTitle = true; }
   const vn = cols.find(c=>c.id==='venue');
   if(vn && !vn.merged){ vn.merged = true; delete vn.hidden; }
 }
 // the statuses, in the order of the blocks (edit them from the Status column title)
-function outreachStatuses(){
-  const st = (state.outreachColumns||[]).find(c=>c.id==='status');
-  return (st && Array.isArray(st.options) && st.options.length) ? st.options : OUTREACH_STATUS;
+function outreachStatuses(b){
+  b = b==='pr' || b==='outreach' ? b : roBank;
+  const st = (state[b==='pr' ? 'prColumns' : 'outreachColumns']||[]).find(c=>c.id==='status');
+  return (st && Array.isArray(st.options) && st.options.length) ? st.options : (b==='pr' ? PR_STATUS : OUTREACH_STATUS);
 }
 const BANKS = {
   places: { rows:'places', cols:'placeColumns', defaults:()=>defaultPlaceColumns(), title:'Bank of Places', one:'place', many:'places', add:'Add place',
     tagline:'Potential places to visit for route cards. Click a column title to rename it, change its type or delete it.',
     empty:'No places yet — add somewhere worth visiting.' },
-  outreach: { rows:'outreach', cols:'outreachColumns', defaults:()=>defaultOutreachColumns(), title:'Research & Outreach', one:'contact', many:'contacts', add:'Add contact', tagline:'', empty:'' },
+  outreach: { rows:'outreach', cols:'outreachColumns', defaults:()=>defaultOutreachColumns('outreach'), title:'Research & Outreach', one:'contact', many:'contacts', add:'Add contact', tagline:'', empty:'' },
+  pr: { rows:'pr', cols:'prColumns', defaults:()=>defaultOutreachColumns('pr'), title:'Research & Outreach · PR', one:'contact', many:'contacts', add:'Add contact', tagline:'', empty:'' },
   accounts: { rows:'accounts', cols:'accountColumns', defaults:()=>defaultAccountColumns(), title:'Bank of Accounts', one:'account', many:'accounts', add:'Add account',
     tagline:'People and accounts worth following, featuring or reaching out to. Click a column title to rename it, change its type or delete it.',
     empty:'No accounts yet — add a person or account worth keeping track of.' }
@@ -5401,7 +5445,7 @@ function bankSelectChange(b, rowId, colId, el){
 }
 function openBankCol(b, id){
   const c = id ? bankCols(b).find(c=>c.id===id) : null;
-  bankColEdit = c ? { bank:b, id:c.id, title:c.title, type:c.type, options:(c.type==='status' ? outreachStatuses() : (c.options||[])).join('\n') }
+  bankColEdit = c ? { bank:b, id:c.id, title:c.title, type:c.type, options:(c.type==='status' ? outreachStatuses(b) : (c.options||[])).join('\n') }
                   : { bank:b, id:null, title:'', type:'text', options:'' };
   render();
   setTimeout(()=>{ const i=document.getElementById('pc-title'); if(i){ i.focus(); i.select(); } },30);
@@ -5416,7 +5460,7 @@ function saveBankCol(){
   if(bankColEdit.id){
     const c = bankCols(b).find(c=>c.id===bankColEdit.id);
     const hasOpts = t => t==='select' || t==='status';
-    if(c && hasOpts(c.type) && options.length) renameOptionValues(b, c, c.type==='status' ? outreachStatuses().slice() : (c.options||[]).slice(), options);
+    if(c && hasOpts(c.type) && options.length) renameOptionValues(b, c, c.type==='status' ? outreachStatuses(b).slice() : (c.options||[]).slice(), options);
     if(c && c.builtin){ c.title = title; if(hasOpts(c.type) && options.length) c.options = options; }
     else if(c){ c.title = title; c.type = type; if(type==='select') c.options = options; else delete c.options; }
   } else {
@@ -5474,8 +5518,8 @@ function renderBankColModal(){
       <h2>${e.id?'Edit column':'New column'}</h2>
       ${hiddenCols.length?`<div style="margin:-6px 0 16px;"><div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:8px;">Bring back a removed column</div><div style="display:flex; gap:6px; flex-wrap:wrap;">${hiddenCols.map(c=>`<button class="add-btn outline" style="padding:6px 12px;" onclick="restoreBankCol('${c.id}')">＋ ${escapeHtml(c.title)}</button>`).join('')}</div></div>`:''}
       <label>Title</label>
-      <input type="text" id="pc-title" value="${escapeHtml(e.title)}" placeholder="${e.bank==='accounts'?'e.g. Followers':e.bank==='outreach'?'e.g. Email':'e.g. City'}" onkeydown="if(event.key==='Enter'){saveBankCol();}">
-      ${locked ? `<input type="hidden" id="pc-type" value="${e.type}"><p style="font-size:12px; color:var(--ink-faint); margin:12px 0 0;">Built-in column: you can rename it${e.type==='select'||e.type==='status'?', edit its options':''}, move it or remove it (its data is kept).${e.type==='status'?' The order here is the order of the status blocks. Renaming an option renames it on every contact. Filmed adds the video tasks; Agreed, Filmed and Declined stop follow-up reminders.':''}</p>` : `<label>Content type</label>
+      <input type="text" id="pc-title" value="${escapeHtml(e.title)}" placeholder="${e.bank==='accounts'?'e.g. Followers':(e.bank==='outreach'||e.bank==='pr')?'e.g. Email':'e.g. City'}" onkeydown="if(event.key==='Enter'){saveBankCol();}">
+      ${locked ? `<input type="hidden" id="pc-type" value="${e.type}"><p style="font-size:12px; color:var(--ink-faint); margin:12px 0 0;">Built-in column: you can rename it${e.type==='select'||e.type==='status'?', edit its options':''}, move it or remove it (its data is kept).${e.type==='status'?' The order here is the order of the status blocks. Renaming an option renames it on every contact. '+(e.bank==='pr'?'Unsubscribed stops follow-up reminders.':'Filmed adds the video tasks; Agreed, Filmed and Declined stop follow-up reminders.'):''}</p>` : `<label>Content type</label>
       <select id="pc-type" onchange="bankColEdit.type=this.value; document.getElementById('pc-opt-wrap').style.display = this.value==='select' ? 'block' : 'none';">
         ${PLACE_COL_TYPES.map(([v,l])=>`<option value="${v}" ${e.type===v?'selected':''}>${l}</option>`).join('')}
       </select>`}
@@ -5502,7 +5546,7 @@ function bankCell(b, r, c){
   const ch = `onchange="updateBankField('${b}','${r.id}','${c.id}',this.value)"`;
   if(c.type==='date'){
     const ok = /^\d{4}-\d{2}-\d{2}$/.test(v);
-    const up = b==='outreach' && ok && v >= todayStr();
+    const up = (b==='outreach'||b==='pr') && ok && v >= todayStr();
     return `<input type="date" class="${up?'date-upcoming':''}" value="${ok?v:''}" ${ch}>`;
   }
   if(c.type==='select'){
@@ -5597,7 +5641,7 @@ function rowPasses(b, r){
 function noMatchRow(span){ return `<tr class="no-match" style="display:none"><td colspan="${span}" class="empty-block">Nothing matches these filters.</td></tr>`; }
 // opts: { search:'placeholder', right:'html at the far right', cls:'extra class' }
 function filterOptions(b, c){
-  if(c.type==='status') return outreachStatuses().map(x=>[x,x]);
+  if(c.type==='status') return outreachStatuses(b).map(x=>[x,x]);
   if(c.type==='priority') return [['high','High'],['med','Med'],['low','Low']];
   if(c.type==='date') return DATE_BUCKETS;
   const set = (c.options||[]).slice();
@@ -6313,7 +6357,7 @@ function startColResize(ev, table, th){
 
 function markDate(el){
   el.classList.toggle('is-empty', !el.value);
-  if(el.closest('table[data-filter-bank="outreach"]')) el.classList.toggle('date-upcoming', !!el.value && el.value >= todayStr());
+  if(el.closest('table[data-filter-bank="outreach"], table[data-filter-bank="pr"]')) el.classList.toggle('date-upcoming', !!el.value && el.value >= todayStr());
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
@@ -6543,7 +6587,8 @@ function bindEvents(){
     el.addEventListener('click', ()=>{
       const [stream, subarea, series] = el.getAttribute('data-navitem').split(':');
       view = { stream, subarea: subarea || null };
-      if(series){ videoSeries = series; tastePane = 'board'; }
+      if(series && subarea==='outreach') setRoBankQuiet(series);
+      else if(series){ videoSeries = series; tastePane = 'board'; }
       render();
     });
   });
