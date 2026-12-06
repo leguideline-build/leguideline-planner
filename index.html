@@ -83,6 +83,43 @@
   .subtabs .subtab-btn.drag-over{ border-bottom-color:var(--ink-faint); }
 
   .card{ background:var(--white); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-card); }
+  /* Week in review: rows, regular weight, one size */
+  .wr-card .wr-top h3{ cursor:pointer; }
+  .wr-card .wr-top .fold-btn{ margin:0; }
+  .wr-card.card-shut .wr-top{ padding:12px 20px; }
+  .wr-sum span{ font-weight:400 !important; }
+  .wr-rows{ padding:4px 20px 14px; }
+  .wr-cap{ font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; padding:14px 0 6px; }
+  .wr-row{ display:grid; grid-template-columns:150px 1fr; gap:16px; padding:10px 0; border-top:1px solid var(--line-soft); align-items:start; }
+  .wr-lab{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); line-height:24px; }
+  .wr-lab i{ width:6px; height:6px; border-radius:50%; background:var(--wc); flex:none; }
+  .wr-row.wc-ink .wr-lab i{ background:var(--ink-faint); }
+  .wr-n{ color:var(--ink-faint); font-size:12px; }
+  .wr-body{ min-width:0; font-size:13px; line-height:1.45; }
+  .wr-body .wr-cats{ margin:0; }
+  .wr-chans{ font-size:12px; color:var(--ink-soft); margin:3px 0 8px; }
+  .wr-line{ all:unset; cursor:pointer; display:block; font-size:13px; padding:3px 0; color:var(--ink); }
+  .wr-line:hover{ text-decoration:underline; text-underline-offset:3px; }
+  .wr-line .wr-x{ margin-left:8px; font-size:12px; color:var(--ink-faint); }
+  .wr-line .wr-day{ display:inline-block; min-width:92px; color:var(--ink-soft); font-weight:400; font-size:13px; }
+  .wr-body .wr-name:hover{ background:none; }
+  .wr-late{ margin-top:6px; font-size:12px; color:var(--ink-soft); }
+  .wr-late .wr-line{ font-size:12.5px; }
+  .wr-none{ color:var(--ink-faint); font-size:13px; line-height:24px; }
+  .wr-plain{ color:var(--ink-soft); line-height:24px; }
+  .wr-body .wr-names{ margin-top:8px; border-top:0; }
+  .wr-body .wr-name{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding:5px 0; border-bottom:0; font-weight:400; font-size:13px; }
+  .wr-body .wr-name .wr-nm{ font-weight:400; }
+  .wr-body .wr-name:hover .wr-nm{ text-decoration:underline; text-underline-offset:3px; }
+  .wr-body .wr-name .wr-cnt{ font-size:11px; color:var(--ink-faint); background:none; padding:0; }
+  .wr-body .wr-name small{ flex-basis:100%; font-size:11.5px; color:var(--ink-faint); }
+  @media (max-width:720px){ .wr-row{ grid-template-columns:1fr; gap:6px; } }
+
+  /* Going live › Today */
+  .pub-today{ border:1.5px solid var(--ink); border-radius:12px; padding:14px 16px 16px; margin-bottom:14px; }
+  .pub-today-head{ display:flex; align-items:baseline; gap:10px; margin-bottom:12px; font-size:14px; }
+  .pub-today-head span{ font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); }
+  .pub-today-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; }
   .repeat-tag{ font-size:10.5px; font-weight:700; color:var(--ink-soft); padding:1px 7px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
   /* Archive */
   .modal-box .actions .goto-btn:has(+ .archive-btn){ margin-right:6px; }
@@ -133,11 +170,10 @@
   .fold-btn .chev{ display:inline-block; width:6px; height:6px; border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(45deg); margin-top:-3px; transition:transform .15s; }
   .fold-btn.shut .chev{ transform:rotate(-45deg); margin-top:0; }
   .wr-cats{ display:flex; flex-wrap:wrap; gap:6px; }
-  .wr-cat{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid var(--line); color:var(--ink); background:var(--white); }
-  .wr-cat span{ font-size:10.5px; padding:0 6px; border-radius:999px; background:var(--line-soft); color:var(--ink-soft); }
-  .wr-cat:hover{ border-color:var(--ink); }
-  .wr-cat.on{ background:var(--ink); color:var(--white); border-color:var(--ink); }
-  .wr-cat.on span{ background:rgba(255,255,255,.2); color:var(--white); }
+  /* TH / TALK / D: the same outlined tag as MED / HIGH; the open one is filled like HIGH */
+  .wr-cats .wr-cat{ cursor:pointer; font-family:inherit; line-height:1.4; padding:3px 9px; display:inline-flex; align-items:center; gap:6px; }
+  .wr-cats .wr-cat span{ font-size:9.5px; opacity:.55; letter-spacing:0; }
+  .wr-cats .wr-cat.high span{ opacity:.75; }
   .wr-names{ margin-top:10px; display:flex; flex-direction:column; border-top:1px solid var(--line-soft); }
   .wr-name{ all:unset; cursor:pointer; display:grid; grid-template-columns:1fr auto 12px; grid-template-areas:'nm cnt go' 'sm sm go'; align-items:center; column-gap:8px; padding:7px 2px; border-bottom:1px solid var(--line-soft); font-size:12.5px; color:var(--ink); }
   .wr-name:hover{ background:#fafafa; }
@@ -174,7 +210,6 @@
   .wr-sec::before{ content:''; position:absolute; left:18px; width:28px; top:0; height:2px; background:var(--wc); }
   .wr-sec.wc-ink::before{ display:none; }
   .wr-sec h4 .wr-fold{ color:var(--ink); }
-  .wr-sec .wr-cat.on{ background:var(--ink); border-color:var(--ink); color:var(--white); }
   .wr-sec .wr-name i{ color:var(--ink-faint); }
   .wr-next{ background:#fcfcfc; }
   .wr-next .wr-day{ color:var(--ink); margin-right:8px; min-width:78px; }
@@ -1504,7 +1539,7 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '06.12-o';
+const APP_VERSION = '06.12-r';
 const APP_BUILD = 202612051100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
@@ -3386,14 +3421,22 @@ let pubTrayOpen = false;
 if(!['week','month'].includes(pubView)) pubView = 'week';
 function togglePubMix(){ pubMixOn = !pubMixOn; try{ localStorage.setItem('leguideline-pub-mixon', pubMixOn?'1':'0'); }catch(e){} render(); }
 function pubIsMonth(){ return pubView==='month'; }
+let pubDayOffset = 0;   // Today view: 0 today, 1 tomorrow…
 function shiftPub(n){
-  if(pubIsMonth()) pubMonthOffset = n===0 ? 0 : pubMonthOffset + n;
+  if(pubView==='today') pubDayOffset = n===0 ? 0 : pubDayOffset + n;
+  else if(pubIsMonth()) pubMonthOffset = n===0 ? 0 : pubMonthOffset + n;
   else pubWeekOffset = n===0 ? 0 : pubWeekOffset + n;
   render();
 }
 function monthStartIso(off){ const d = noon(); d.setDate(1); d.setMonth(d.getMonth()+off); return ymd(d); }
 function monthEndIso(ms){ const d = new Date(ms+'T12:00:00'); d.setMonth(d.getMonth()+1); d.setDate(0); return ymd(d); }
 function pubRange(){
+  if(pubView==='today'){
+    const s = isoAdd(todayStr(), pubDayOffset);
+    const dt = new Date(s+'T12:00:00');
+    const name = pubDayOffset===0 ? 'Today' : pubDayOffset===1 ? 'Tomorrow' : pubDayOffset===-1 ? 'Yesterday' : dt.toLocaleDateString(undefined,{ weekday:'short', day:'numeric', month:'short' });
+    return { s, e:s, kind:'day', name, unit:'day' };
+  }
   if(pubIsMonth()){
     const s = monthStartIso(pubMonthOffset), e = monthEndIso(s);
     const nm = new Date(s+'T12:00:00').toLocaleDateString(undefined,{ month:'long', year: s.slice(0,4)===todayStr().slice(0,4) ? undefined : 'numeric' });
@@ -3508,7 +3551,7 @@ function publishPlanCard(){
   const emptyDays = [...Array(days).keys()].filter(i=>{ const d = isoAdd(r.s,i); return d>=t0 && !items.some(e=>e.date===d); }).length;
   const summary = items.length
     ? `${items.length} post${items.length===1?'':'s'} going live${atRisk?` · <b class="risk">${atRisk} not ready</b>`:''}${emptyDays?` · ${emptyDays} empty day${emptyDays===1?'':'s'} left`:''}`
-    : `Nothing scheduled to go live this ${r.unit} yet`;
+    : (r.kind==='day' ? `Nothing scheduled to go live ${pubDayOffset===0?'today':pubDayOffset===1?'tomorrow':'on '+fmtDate(r.s)}` : `Nothing scheduled to go live this ${r.unit} yet`);
   let body;
   const inView = pubView==='month'
     ? all.filter(e=>{ const g = isoWeekStart(new Date(r.s+'T12:00:00')); return e.date>=g && e.date<=isoAdd(r.e,7); })
@@ -3516,6 +3559,18 @@ function publishPlanCard(){
   const keys = pubMixOn ? '' : pubTalkKey(inView);
   if(pubMixOn) body = pubMixView(r, all);
   else if(pubView==='month') body = keys + pubMonthGrid(r, all) + pubTray();
+  else if(pubView==='today'){
+    // one day: its posts as cards, then anything missed before it
+    const carried = all.filter(e=>e.date < r.s && e.date < t0 && pubState(e).cls==='missed');
+    const dt = new Date(r.s+'T12:00:00');
+    body = keys + `<div class="pub-today">
+        <div class="pub-today-head"><b>${dt.toLocaleDateString(undefined,{ weekday:'long', day:'numeric', month:'long' })}</b>${r.s===t0?'<span>today</span>':''}</div>
+        ${items.length ? `<div class="pub-today-list">${items.map(e=>pubPost(e)).join('')}</div>` : `<div class="empty-block">Nothing goes live ${r.s===t0?'today':'this day'}. Drag a video from “Not scheduled yet” in Week view, or set a publish date on it.</div>`}
+      </div>` + (carried.length ? `<div class="pub-carry">
+        <div class="pub-carry-head"><b>Missed earlier · ${carried.length}</b><span>Open one to mark it Done, tap a platform once it’s out there, or reschedule it in Week view.</span></div>
+        <div class="pub-carry-list">${carried.map(e=>pubPost(e, true)).join('')}</div>
+      </div>` : '');
+  }
   else {
     // missed posts from before the week on screen, so nothing falls off the plan
     const carried = all.filter(e=>e.date < r.s && e.date < t0 && pubState(e).cls==='missed');
@@ -3526,7 +3581,7 @@ function publishPlanCard(){
       </div>` : '';
     body = keys + pubWeekGrid(r, items) + missedBox + pubTray();
   }
-  const views = [['week','Week'],['month','Month']];
+  const views = [['today','Today'],['week','Week'],['month','Month']];
   return `
   <div class="card pub-card ${foldCls('pub')}">
     <div class="pub-head fold-keep">
@@ -3918,8 +3973,8 @@ function overviewHtml(){
 
 /* ---- Week in review: what got done this week, and a heads-up on what to film next week.
    Opens by itself Friday to Sunday; the rest of the week it sits folded at the bottom. ---- */
-let weekReviewOpen = null;   // null: automatic
-function toggleWeekReview(){ weekReviewOpen = !weekReviewIsOpen(); render(); }
+let weekReviewOpen = (()=>{ try{ const x = JSON.parse(localStorage.getItem('leguideline-wr-open')||'null'); return x && x.week===isoWeekStart(new Date()) ? x.open : null; }catch(e){ return null; } })();   // null: automatic
+function toggleWeekReview(){ weekReviewOpen = !weekReviewIsOpen(); try{ localStorage.setItem('leguideline-wr-open', JSON.stringify({ week:isoWeekStart(new Date()), open:weekReviewOpen })); }catch(e){} render(); }
 function weekReviewIsOpen(){ if(weekReviewOpen!==null) return weekReviewOpen; const d = new Date().getDay(); return d===5 || d===6 || d===0; }
 function weekRange(offset){ const ws = isoAdd(isoWeekStart(new Date()), 7*(offset||0)); return [ws, isoAdd(ws,6)]; }
 function inWeek(d, r){ return !!d && d!=='before' && d>=r[0] && d<=r[1]; }
@@ -3993,7 +4048,7 @@ function catBlock(sec, list, row){
   const cats = VID_CATS.filter(([c])=>groups.has(c));
   if(!cats.length) return '';
   const open = groups.has(wrCat[sec]) ? wrCat[sec] : '';
-  const chips = `<div class="wr-cats">${cats.map(([c,title])=>`<button class="wr-cat ${open===c?'on':''}" onclick="setWrCat('${sec}','${c}')" title="${escapeHtml(title)}">${c}<span>${groups.get(c).size}</span></button>`).join('')}</div>`;
+  const chips = `<div class="wr-cats">${cats.map(([c,title])=>`<button class="tag wr-cat ${open===c?'high':'med'}" onclick="setWrCat('${sec}','${c}')" aria-pressed="${open===c}" title="${escapeHtml(title)}">${c}<span>${groups.get(c).size}</span></button>`).join('')}</div>`;
   if(!open) return chips;
   const rows = [...groups.get(open).values()].sort((a,b)=>sessName(a[0]).localeCompare(sessName(b[0])));
   return chips + `<div class="wr-names">${rows.map(vs=>row(vs)).join('')}</div>`;
@@ -4053,9 +4108,9 @@ function weekReviewData(){
 function weekReviewCard(){
   const d = weekReviewData(), open = weekReviewIsOpen();
   const vidCount = new Set(d.pub.map(x=>x.t.id)).size;
-  const sum = [[filmSessions(d.filmed).length,'filmed','filmed','film'],[filmSessions(d.cut).length,'montaged','montaged','montage'],[vidCount,'published','published','publish'],[d.visited.length,'place visited','places visited','visit'],[d.done.length,'task done','tasks done','ink'],[d.added.length,'place added','places added','ink']].filter(([n])=>n).map(([n,one,many,c])=>`<span class="wc-${c}"><i></i><b>${n}</b> ${n===1?one:many}</span>`).join('') || 'Nothing marked done yet this week';
-  const head = `<div class="top wr-top" onclick="toggleWeekReview()">${icon('<path d="M5 12.5l4.5 4.5L19 7.5" stroke-linejoin="round"/>')}<h3>Week in review</h3><span class="wr-range">${fmtDate(d.r[0])} – ${fmtDate(d.r[1])}</span><span class="wr-sum">${sum}</span><button class="wr-toggle" aria-expanded="${open}">${open?'Hide':'Show'}</button></div>`;
-  if(!open) return `<div class="card wr-card folded">${head}</div>`;
+  const sum = [[filmSessions(d.filmed).length,'filmed','filmed','film'],[filmSessions(d.cut).length,'montaged','montaged','montage'],[vidCount,'published','published','publish'],[d.visited.length,'place visited','places visited','visit'],[d.done.length,'task done','tasks done','ink']].filter(([n])=>n).map(([n,one,many,c])=>`<span class="wc-${c}"><i></i>${n} ${n===1?one:many}</span>`).join('') || '<span>Nothing marked done yet</span>';
+  const head = `<div class="top wr-top fold-keep"><button class="fold-btn ${open?'':'shut'}" onclick="toggleWeekReview()" aria-expanded="${open}" title="${open?'Hide':'Show'} this card"><span class="chev"></span></button><h3 onclick="toggleWeekReview()">Week in review</h3><span class="wr-range">${fmtDate(d.r[0])} – ${fmtDate(d.r[1])}</span><span class="wr-sum">${sum}</span></div>`;
+  if(!open) return `<div class="card wr-card card-shut">${head}</div>`;
   const fN = ['series','who','person'].filter(k=>wrFilter[k]).length;
   const fsel = (field, label, opts)=>`<select class="${wrFilter[field]?'on':''}" onchange="setWrFilter('${field}',this.value)" aria-label="${label}">${opts.map(([v,l])=>`<option value="${escapeHtml(v)}" ${wrFilter[field]===v?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select>`;
   const filters = `<div class="wr-filters">
@@ -4067,39 +4122,34 @@ function weekReviewCard(){
         ${fN?`<button class="clear" onclick="clearWrFilter()">Clear filters</button>`:''}
       </div>` : ''}
     </div>`;
-  const item = (k, t, extra)=>`<button class="wr-item" onclick="goToTask('${k}','${t.id}')" title="Open “${escapeHtml(t.title||t.text||'')}”">${escapeHtml(shortTitle(t))}${extra?`<span class="wr-x">${extra}</span>`:''}</button>`;
-  const none = txt=>`<div class="wr-none">${txt}</div>`;
-  const group = (list, keyOf, fmt)=>{
-    const m = new Map(); list.forEach(x=>{ const k = keyOf(x) || ''; if(!m.has(k)) m.set(k, []); m.get(k).push(x); });
-    return [...m.entries()].sort((a,b)=>b[1].length-a[1].length || a[0].localeCompare(b[0])).map(([k,xs])=>`<div class="wr-group"><div class="wr-gh">${escapeHtml(k || 'Other')}<span>${xs.length}</span></div>${xs.map(fmt).join('')}</div>`).join('');
-  };
-  const pubByWho = d.pub.filter(x=>x.who);
+  const dash = '<span class="wr-none">—</span>';
+  const line = (k, t, txt, extra)=>`<button class="wr-line" onclick="goToTask('${k}','${t.id}')" title="Open “${escapeHtml(t.title||t.text||'')}”">${escapeHtml(txt)}${extra?`<span class="wr-x">${escapeHtml(extra)}</span>`:''}</button>`;
   const uniq = list=>{ const seen = new Set(); return list.filter(x=>!seen.has(x.t.id) && seen.add(x.t.id)); };
-  const byWhoList = uniq(pubByWho).map(x=>Object.assign({}, x, { chs:d.pub.filter(y=>y.t.id===x.t.id).map(y=>y.ch) }));
-  const day = iso=>`<b class="wr-day">${new Date(iso+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})} ${fmtDate(iso)}</b>`;
-  const planned = list=>list.map(v=>`<button class="wr-item" onclick="goToTask('${v.k}','${v.t.id}')">${day(v.t.filmDue)}${escapeHtml(shortTitle(v.t))}${v.who && v.who!==shortTitle(v.t)?`<span class="wr-x">${escapeHtml(v.who)}</span>`:''}</button>`).join('');
-  const WC = { 'filmed':'film', 'montaged':'montage', 'published':'publish', 'visited':'visit', 'next-week-to-visit':'visit', 'next-week-to-film':'film', 'also-done-this-week':'ink' };
-  const sec = (title, n, inner, cls)=>{ const id = title.toLowerCase().replace(/[^a-z]+/g,'-'); const shut = wrClosed.has(id);
-    return `<section class="wr-sec wc-${WC[id]||'ink'} ${cls||''} ${shut?'shut':''}"><h4><button class="wr-fold" onclick="toggleWrSec('${id}')" aria-expanded="${!shut}" title="${shut?'Show':'Hide'} this section"><span class="chev"></span>${title} <span>${n}</span></button></h4>${shut ? '' : inner}</section>`; };
+  const dayLine = v=>`<button class="wr-line" onclick="goToTask('${v.k}','${v.t.id}')"><span class="wr-day">${new Date(v.t.filmDue+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})} ${fmtDate(v.t.filmDue)}</span>${escapeHtml(shortTitle(v.t))}</button>`;
+  const row = (label, c, n, body)=>`<div class="wr-row wc-${c}"><div class="wr-lab"><i></i>${label}<span class="wr-n">${n}</span></div><div class="wr-body">${body}</div></div>`;
+  const nameRow = (vs, sub, cnt)=>`<button class="wr-name" onclick="goToTask('${vs[0].k}','${vs[0].t.id}')"><span class="wr-nm">${escapeHtml(sessName(vs[0]))}</span>${cnt && vs.length>1?`<span class="wr-cnt">${vs.length}</span>`:''}${sub?`<small>${escapeHtml(sub)}</small>`:''}</button>`;
+  const chans = (()=>{ const m = new Map(); d.pub.forEach(x=>m.set(x.ch, (m.get(x.ch)||0)+1)); return [...m.entries()].sort((a,b)=>b[1]-a[1]).map(([ch,n])=>`${escapeHtml(ch)} ${n}`).join(' · '); })();
   const lateVisit = d.lateFilm.filter(v=>v.t.placeId), lateFilm = d.lateFilm.filter(v=>!v.t.placeId);
-  const late = (list, what)=>list.length ? `<div class="wr-group"><div class="wr-gh late">Still to ${what} from before<span>${list.length}</span></div>${list.slice(0,5).map(v=>item(v.k, v.t, 'was '+fmtDate(v.t.filmDue))).join('')}</div>` : '';
+  const late = (list)=>list.length ? `<div class="wr-late">Still open from before: ${list.slice(0,5).map(v=>line(v.k, v.t, shortTitle(v.t), fmtDate(v.t.filmDue))).join('')}</div>` : '';
+  const doneBody = [
+    ...d.done.map(x=>line(x.k, x.t, shortTitle(x.t), goToLabel(x.k))),
+    ...d.added.map(p=>`<button class="wr-line" onclick="view={stream:'content',subarea:'places'}; render();">${escapeHtml(visitPlaceName(p))}<span class="wr-x">added to Bank of Places</span></button>`),
+    ...(d.nlPeople ? [`<button class="wr-line" onclick="view={stream:'content',subarea:'outreach'}; setRoBankQuiet('pr'); setOutreachMode('months')">${monthShort(d.month,true)} newsletter<span class="wr-x">sent to ${d.nlPeople} PR ${d.nlPeople===1?'person':'people'}</span></button>`] : [])
+  ];
   return `<div class="card wr-card">
     ${head}
     ${filters}
-    <div class="wr-grid">
-      ${(()=>{ const fs = filmSessions(d.filmed); return sec('Filmed', fs.length, fs.length ? catBlock('filmed', d.filmed, vs=>`<button class="wr-name" onclick="goToTask('${vs[0].k}','${vs[0].t.id}')"><span class="wr-nm">${escapeHtml(sessName(vs[0]))}</span><i>›</i></button>`) : none('Nothing filmed this week.')); })()}
-      ${sec('Montaged', filmSessions(d.cut).length, d.cut.length ? catBlock('montaged', d.cut, vs=>`<button class="wr-name" onclick="goToTask('${vs[0].k}','${vs[0].t.id}')"><span class="wr-nm">${escapeHtml(sessName(vs[0]))}</span>${vs.length>1?`<b class="wr-cnt">${vs.length}</b>`:''}${piecesSummary(vs)?`<small>${escapeHtml(piecesSummary(vs))}</small>`:''}<i>›</i></button>`) : none('No montage finished this week.'))}
-      ${sec('Published', vidCount, d.pub.length ? `${(()=>{ const m = new Map(); d.pub.forEach(x=>m.set(x.ch, (m.get(x.ch)||0)+1)); return `<div class="wr-chans">${[...m.entries()].sort((a,b)=>b[1]-a[1]).map(([ch,n])=>`<span>${escapeHtml(ch)} <b>${n}</b></span>`).join('')}</div>`; })()}
-          ${catBlock('published', uniq(d.pub), vs=>{ const chs = [...new Set(d.pub.filter(y=>vs.some(v=>v.t.id===y.t.id)).map(y=>y.ch))]; return `<button class="wr-name" onclick="goToTask('${vs[0].k}','${vs[0].t.id}')"><span class="wr-nm">${escapeHtml(sessName(vs[0]))}</span>${vs.length>1?`<b class="wr-cnt">${vs.length}</b>`:''}<small>${escapeHtml(chs.join(', '))}</small><i>›</i></button>`; })}` : none('Nothing published this week yet.'), 'wr-span2')}
-      ${sec('Visited', d.visited.length, d.visited.length ? d.visited.map(v=>item(v.k, v.t, '')).join('') : none('No place visited this week.'))}
-      ${sec('Next week to visit', d.toVisit.length, `<div class="wr-range2">${fmtDate(d.nx[0])} – ${fmtDate(d.nx[1])}</div>` + (d.toVisit.length ? planned(d.toVisit) : none('No visit planned. Pick one in Bank of Places.')) + late(lateVisit, 'visit'), 'wr-next')}
-      ${sec('Next week to film', d.toFilm.length, `<div class="wr-range2">${fmtDate(d.nx[0])} – ${fmtDate(d.nx[1])}</div>` + (d.toFilm.length ? planned(d.toFilm) : none('Nothing to film yet. Set a Film date on a video.')) + late(lateFilm, 'film') + `<div class="wr-also">Also next week: ${d.nextCut} montage · ${d.nextPub} to publish</div>`, 'wr-next wr-span2')}
-      ${sec('Also done this week', d.done.length + d.added.length + (d.nlPeople?1:0), `<div class="wr-cols">
-          ${d.done.length ? group(d.done, x=>goToLabel(x.k), x=>item(x.k, x.t, '')) : ''}
-          ${d.added.length ? `<div class="wr-group"><div class="wr-gh">Added to Bank of Places<span>${d.added.length}</span></div>${d.added.map(p=>`<button class="wr-item" onclick="view={stream:'content',subarea:'places'}; render();">${escapeHtml(visitPlaceName(p))}</button>`).join('')}</div>` : ''}
-          ${d.nlPeople ? `<div class="wr-group"><div class="wr-gh">Newsletter<span>${d.nlPeople}</span></div><button class="wr-item" onclick="view={stream:'content',subarea:'outreach'}; setRoBankQuiet('pr'); setOutreachMode('months')">${monthShort(d.month,true)} issue sent to ${d.nlPeople} PR ${d.nlPeople===1?'person':'people'}</button></div>` : ''}
-          ${!d.done.length && !d.added.length && !d.nlPeople ? none('No other tasks marked done this week.') : ''}
-        </div>`, 'wr-wide')}
+    <div class="wr-rows">
+      <div class="wr-cap">This week</div>
+      ${row('Filmed', 'film', filmSessions(d.filmed).length, d.filmed.length ? catBlock('filmed', d.filmed, vs=>nameRow(vs, '', false)) : dash)}
+      ${row('Montaged', 'montage', filmSessions(d.cut).length, d.cut.length ? catBlock('montaged', d.cut, vs=>nameRow(vs, piecesSummary(vs), true)) : dash)}
+      ${row('Published', 'publish', vidCount, d.pub.length ? `<div class="wr-chans">${chans}</div>` + catBlock('published', uniq(d.pub), vs=>nameRow(vs, [...new Set(d.pub.filter(y=>vs.some(v=>v.t.id===y.t.id)).map(y=>y.ch))].join(', '), true)) : dash)}
+      ${row('Visited', 'visit', d.visited.length, d.visited.length ? d.visited.map(v=>line(v.k, v.t, v.r ? visitPlaceName(v.r) : shortTitle(v.t))).join('') : dash)}
+      ${row('Also done', 'ink', doneBody.length, doneBody.length ? doneBody.join('') : dash)}
+      <div class="wr-cap">Next week · ${fmtDate(d.nx[0])} – ${fmtDate(d.nx[1])}</div>
+      ${row('To film', 'film', d.toFilm.length, (d.toFilm.length ? d.toFilm.map(dayLine).join('') : dash) + late(lateFilm))}
+      ${row('To visit', 'visit', d.toVisit.length, (d.toVisit.length ? d.toVisit.map(dayLine).join('') : '<span class="wr-none">— pick one in Bank of Places</span>') + late(lateVisit))}
+      ${row('Montage, publish', 'ink', d.nextCut + d.nextPub, `<span class="wr-plain">${d.nextCut} to montage · ${d.nextPub} to publish</span>`)}
     </div>
   </div>`;
 }
