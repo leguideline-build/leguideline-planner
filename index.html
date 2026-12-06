@@ -169,27 +169,20 @@
   .wc-publish{ --wc:var(--publish); --wc-ink:#fff; --wc-soft:#fbe2f0; --wc-text:var(--publish); }
   .wc-visit{ --wc:#00b209; --wc-ink:#fff; --wc-soft:#dcf3dd; --wc-text:#0b7414; }
   .wc-ink{ --wc:#000; --wc-ink:#fff; --wc-soft:var(--line-soft); --wc-text:var(--ink); }
+  /* colour only as a quiet marker: a thin line and a dot; everything else stays black and white */
   .wr-sec{ position:relative; }
-  .wr-sec::before{ content:''; position:absolute; left:0; right:0; top:0; height:3px; background:var(--wc); }
+  .wr-sec::before{ content:''; position:absolute; left:18px; width:28px; top:0; height:2px; background:var(--wc); }
+  .wr-sec.wc-ink::before{ display:none; }
   .wr-sec h4 .wr-fold{ color:var(--ink); }
-  .wr-sec h4 .wr-fold > span:not(.chev){ background:var(--wc); color:var(--wc-ink); }
-  .wr-sec .wr-cat{ border-color:var(--wc-soft); background:var(--wc-soft); }
-  .wr-sec .wr-cat span{ background:var(--white); color:var(--ink); }
-  .wr-sec .wr-cat:hover{ border-color:var(--wc); }
-  .wr-sec .wr-cat.on{ background:var(--wc); border-color:var(--wc); color:var(--wc-ink); }
-  .wr-sec .wr-cat.on span{ background:rgba(255,255,255,.85); color:#000; }
-  .wr-sec .wr-name:hover{ background:var(--wc-soft); }
-  .wr-sec .wr-name .wr-cnt{ background:var(--wc-soft); color:var(--wc-text); }
-  .wr-sec .wr-name i{ color:var(--wc-text); }
-  .wr-sec .wr-gh span{ background:var(--wc-soft); color:var(--wc-text); }
-  .wr-sec .wr-chans span{ display:inline-flex; gap:5px; align-items:center; padding:3px 9px; border-radius:999px; background:var(--wc-soft); color:var(--ink); }
-  .wr-sec .wr-chans b{ color:var(--wc-text); }
-  .wr-next{ background:linear-gradient(var(--wc-soft), var(--wc-soft)) top/100% 0 no-repeat, #fcfcfc; }
-  .wr-next .wr-day{ background:var(--wc-soft); color:var(--wc-text); padding:2px 7px; border-radius:6px; margin-right:8px; min-width:0; }
-  .wr-sum{ display:inline-flex; flex-wrap:wrap; gap:6px; }
-  .wr-sum > span{ display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:var(--wc-soft); color:var(--ink); font-size:11.5px; }
-  .wr-sum > span i{ width:7px; height:7px; border-radius:50%; background:var(--wc); }
-  .wr-sum > span b{ color:var(--wc-text); }
+  .wr-sec .wr-cat.on{ background:var(--ink); border-color:var(--ink); color:var(--white); }
+  .wr-sec .wr-name i{ color:var(--ink-faint); }
+  .wr-next{ background:#fcfcfc; }
+  .wr-next .wr-day{ color:var(--ink); margin-right:8px; min-width:78px; }
+  .wr-sum{ display:inline-flex; flex-wrap:wrap; gap:4px 14px; }
+  .wr-sum > span{ display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-soft); }
+  .wr-sum > span i{ width:6px; height:6px; border-radius:50%; background:var(--wc); }
+  .wr-sum > span.wc-ink i{ background:var(--ink-faint); }
+  .wr-sum > span b{ color:var(--ink); }
   @media (max-width:900px){ .wr-grid{ grid-template-columns:1fr; } .wr-sec.wr-span2{ grid-column:auto; } .wr-sec{ border-right:0; border-bottom:1px solid var(--line-soft); } .wr-two{ grid-template-columns:1fr; gap:10px; } .wr-sum{ margin-left:0; width:100%; } }
   .reg-linkpick{ margin:0 0 14px; }
   .reg-linkpick select{ width:100%; }
@@ -1511,7 +1504,7 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '06.12-n';
+const APP_VERSION = '06.12-o';
 const APP_BUILD = 202612051100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
