@@ -83,9 +83,23 @@
   .subtabs .subtab-btn.drag-over{ border-bottom-color:var(--ink-faint); }
 
   .card{ background:var(--white); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-card); }
+  .mtile .mt-sec{ display:block; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); margin:10px 0 2px; }
+  .mtile .mt-row i{ font-style:normal; color:var(--ink-faint); }
+  .mtile .mt-row.faint{ color:var(--ink-faint); }
+  /* Done columns close on desktop too (they start closed) */
+  @media (min-width:721px){
+    .col[data-dropcol="done"] > .col-head{ cursor:pointer; display:flex; align-items:center; }
+    .col[data-dropcol="done"] > .col-head .n{ margin-left:auto; }
+    .col[data-dropcol="done"] .fold-chev{ display:inline-block; width:6px; height:6px; border-right:1.5px solid var(--ink-soft); border-bottom:1.5px solid var(--ink-soft); transform:rotate(45deg); margin:-4px 3px 0 6px; }
+    .col.folded{ align-self:start; min-height:0 !important; height:auto; }
+    .col.folded > :not(.col-head){ display:none !important; }
+    .col.folded .fold-chev{ transform:rotate(-45deg) !important; margin-top:0 !important; }
+  }
   /* Week in review: rows, regular weight, one size */
-  .wr-card .wr-top h3{ cursor:pointer; }
-  .wr-card .wr-top .fold-btn{ margin:0; }
+  .wr-card .wr-top h3{ cursor:pointer; font-size:14.5px; font-weight:700; margin:0; }
+  .wr-card .wr-top{ padding:18px 18px; gap:6px; }
+  .wr-card .wr-range{ font-size:12px; }
+  .wr-card .wr-top .fold-btn{ margin:0 0 0 -4px; }
   .wr-card.card-shut .wr-top{ padding:12px 20px; }
   .wr-sum span{ font-weight:400 !important; }
   .wr-rows{ padding:4px 20px 14px; }
@@ -1539,7 +1553,7 @@
 <div id="root" style="padding:40px;color:#767676;">Loading planner…</div>
 
 <script>
-const APP_VERSION = '06.12-r';
+const APP_VERSION = '06.12-t';
 const APP_BUILD = 202612051100; // bigger = newer; the page only ever reloads to a bigger build
 const STORAGE_KEY = 'leguideline-planner-v2';
 
@@ -3897,8 +3911,13 @@ function phoneHome(){
     <div class="mtiles">
       ${tile('daily', 'Today', today.length, today.length ? (today.some(d=>d.due<t0)?`<b class="risk">${today.filter(d=>d.due<t0).length} overdue</b>`:'due today') : 'Nothing due', prev(today), 'big')}
       ${tile('tomorrow', 'Tomorrow', tom.length, tom.length ? 'due tomorrow' : 'Nothing due', prev(tom), 'big')}
-      ${tile('live', 'Content calendar', live.length, `going live this week${notReady?` · <b class="risk">${notReady} not ready</b>`:''}`,
-          liveNext.map(e=>`<span class="mt-row">${fmtDate(e.date)} · ${escapeHtml(e.t.title)}</span>`).join(''), 'big')}
+      ${(()=>{ const today = live.filter(e=>e.date===t0), rest = live.filter(e=>e.date>t0);
+        const plats = e=>{ const pl = taskPlatforms(e.t), pm = postedOn(e.t); return pl.length ? ' · ' + pl.map(p=>pm[p]?'✓ '+p:p).join(', ') : ''; };
+        const body = `<span class="mt-sec">Today · ${today.length}</span>` + (today.length ? today.slice(0,3).map(e=>`<span class="mt-row">${escapeHtml(e.t.title)}<i>${escapeHtml(plats(e))}</i></span>`).join('') + (today.length>3?`<span class="mt-more">+ ${today.length-3} more</span>`:'') : '<span class="mt-row faint">Nothing goes out today</span>')
+          + `<span class="mt-sec">Rest of this week · ${rest.length}</span>` + rest.slice(0,2).map(e=>`<span class="mt-row">${fmtDate(e.date)} · ${escapeHtml(e.t.title)}</span>`).join('') + (rest.length>2?`<span class="mt-more">+ ${rest.length-2} more</span>`:'');
+        return `<button class="mtile big" onclick="pubView='today'; pubDayOffset=0; mOpen('live')">
+          <span class="mt-top"><span class="mt-title">Content calendar</span><span class="mt-n">${today.length}</span></span>
+          <span class="mt-sub">going out today · ${live.length} this week${notReady?` · <b class="risk">${notReady} not ready</b>`:''}</span>${body}</button>`; })()}
       ${stepTile('Film')}${stepTile('Montage')}
       ${tile('weekly', 'This week', week.length, 'everything with a date')}
       ${(()=>{ const d = weekReviewData(); const n = new Set(d.pub.map(x=>x.t.id)).size + filmSessions(d.filmed).length + d.cut.length + d.done.length + d.visited.length; return tile('review', 'Week in review', n, `done this week · next week ${d.toFilm.length} to film, ${d.toVisit.length} to visit`, '', weekReviewIsOpen() ? 'big' : ''); })()}
@@ -3926,8 +3945,13 @@ function phoneHub(k){
 /* ---- board columns fold on a phone: This week open, the rest closed (remembered on this device) ---- */
 let colOpen = (()=>{ try{ return JSON.parse(localStorage.getItem('leguideline-col-open')||'{}') || {}; }catch(e){ return {}; } })();
 let colFilt = new Set();
-function colFolded(key, status){ return !(key in colOpen ? colOpen[key] : status==='thisweek'); }
-function toggleCol(key, status){ if(!isPhone()) return; colOpen[key] = colFolded(key, status); try{ localStorage.setItem('leguideline-col-open', JSON.stringify(colOpen)); }catch(e){} render(); }
+let doneOpen = new Set();   // Done columns opened on this page (desktop); they start closed
+function colFolded(key, status){
+  if(!isPhone()) return status==='done' && !doneOpen.has(key);
+  return !(key in colOpen ? colOpen[key] : status==='thisweek');
+}
+function toggleCol(key, status){
+  if(!isPhone()){ if(status!=='done') return; if(doneOpen.has(key)) doneOpen.delete(key); else doneOpen.add(key); render(); return; } colOpen[key] = colFolded(key, status); try{ localStorage.setItem('leguideline-col-open', JSON.stringify(colOpen)); }catch(e){} render(); }
 function toggleColFilt(key){ if(colFilt.has(key)) colFilt.delete(key); else colFilt.add(key); render(); }
 
 function overviewHtml(){
@@ -3973,9 +3997,9 @@ function overviewHtml(){
 
 /* ---- Week in review: what got done this week, and a heads-up on what to film next week.
    Opens by itself Friday to Sunday; the rest of the week it sits folded at the bottom. ---- */
-let weekReviewOpen = (()=>{ try{ const x = JSON.parse(localStorage.getItem('leguideline-wr-open')||'null'); return x && x.week===isoWeekStart(new Date()) ? x.open : null; }catch(e){ return null; } })();   // null: automatic
-function toggleWeekReview(){ weekReviewOpen = !weekReviewIsOpen(); try{ localStorage.setItem('leguideline-wr-open', JSON.stringify({ week:isoWeekStart(new Date()), open:weekReviewOpen })); }catch(e){} render(); }
-function weekReviewIsOpen(){ if(weekReviewOpen!==null) return weekReviewOpen; const d = new Date().getDay(); return d===5 || d===6 || d===0; }
+let weekReviewOpen = false;   // closed whenever a page opens, like the other cards
+function toggleWeekReview(){ weekReviewOpen = !weekReviewOpen; render(); }
+function weekReviewIsOpen(){ return !!weekReviewOpen; }
 function weekRange(offset){ const ws = isoAdd(isoWeekStart(new Date()), 7*(offset||0)); return [ws, isoAdd(ws,6)]; }
 function inWeek(d, r){ return !!d && d!=='before' && d>=r[0] && d<=r[1]; }
 function videoWho(k, t){
@@ -4057,10 +4081,17 @@ let wrFilter = (()=>{ try{ return JSON.parse(localStorage.getItem('leguideline-w
 let wrClosed = (()=>{ try{ return new Set(JSON.parse(localStorage.getItem('leguideline-wr-closed')||'[]')); }catch(e){ return new Set(); } })();
 let wrFiltersOpen = false;
 // Overview cards fold to their title; remembered on this device
-let cardShut = (()=>{ try{ return new Set(JSON.parse(localStorage.getItem('leguideline-card-shut')||'[]')); }catch(e){ return new Set(); } })();
-function toggleCard(id, ev){ if(ev){ ev.stopPropagation(); ev.preventDefault(); } if(cardShut.has(id)) cardShut.delete(id); else cardShut.add(id); try{ localStorage.setItem('leguideline-card-shut', JSON.stringify([...cardShut])); }catch(e){} render(); }
-function foldBtn(id){ const shut = cardShut.has(id); return `<button class="fold-btn ${shut?'shut':''}" onclick="toggleCard('${id}', event)" aria-expanded="${!shut}" title="${shut?'Show':'Hide'} this card"><span class="chev"></span></button>`; }
-function foldCls(id){ return cardShut.has(id) ? 'card-shut' : ''; }
+// every card starts closed whenever a page is opened; open one with its arrow
+const ALL_CARDS = ['pub','proj','r-daily','r-tomorrow','r-weekly','vp'];
+let cardShut = new Set(ALL_CARDS);
+function toggleCard(id, ev){ if(ev){ ev.stopPropagation(); ev.preventDefault(); } if(cardShut.has(id)) cardShut.delete(id); else cardShut.add(id); render(); }
+// a page was opened (from the sidebar, a tab, a link or a reload): close everything again
+let lastPage = null;
+function pageOpened(){
+  cardShut = new Set(ALL_CARDS); weekReviewOpen = false; doneOpen = new Set();
+}
+function foldBtn(id){ if(isPhone() && mSection) return ''; const shut = cardShut.has(id); return `<button class="fold-btn ${shut?'shut':''}" onclick="toggleCard('${id}', event)" aria-expanded="${!shut}" title="${shut?'Show':'Hide'} this card"><span class="chev"></span></button>`; }
+function foldCls(id){ return cardShut.has(id) && !(isPhone() && mSection) ? 'card-shut' : ''; }   // a phone section is always open
 function setWrFilter(f, v){ wrFilter[f] = v; try{ localStorage.setItem('leguideline-wr-filter', JSON.stringify(wrFilter)); }catch(e){} render(); }
 function clearWrFilter(){ wrFilter = { series:'', who:'', person:'' }; try{ localStorage.removeItem('leguideline-wr-filter'); }catch(e){} render(); }
 function toggleWrSec(id){ if(wrClosed.has(id)) wrClosed.delete(id); else wrClosed.add(id); try{ localStorage.setItem('leguideline-wr-closed', JSON.stringify([...wrClosed])); }catch(e){} render(); }
@@ -4384,7 +4415,7 @@ function kanbanBoard(taskKey, label, tagline, isVideo, allSeries){
     const empty = inCol.length ? 'Nothing matches these filters.' : 'Nothing here yet.';
     const cards = items.length ? items.map(e=>taskCard(e.k, e.t, isVideo, allSeries?seriesName(e.k):'')).join('') : `<div class="empty-col">${empty}</div>`;
     const fAct = isVideo && (f.due || f.series || f.priority || f.who || f.sort!=='manual');
-    return `<div class="col ${colFolded(fKey,status)?'folded':''}" data-dropcol="${status}"><div class="col-head" onclick="toggleCol('${fKey}','${status}')"><h4>${colLabel}</h4>${isVideo?`<button class="m-only col-ftog ${colFilt.has(fKey)?'open':''} ${fAct?'act':''}" onclick="event.stopPropagation(); toggleColFilt('${fKey}')">Filters</button>`:''}<span class="n">${filtered?items.length+' of '+inCol.length:inCol.length}</span><span class="m-only fold-chev"></span></div>${isVideo?`<div class="col-f ${colFilt.has(fKey)?'open':''}">${filterBar(fKey, allSeries)}</div>`:''}${cards}</div>`;
+    return `<div class="col ${colFolded(fKey,status)?'folded':''}" data-dropcol="${status}"><div class="col-head" onclick="toggleCol('${fKey}','${status}')"><h4>${colLabel}</h4>${isVideo?`<button class="m-only col-ftog ${colFilt.has(fKey)?'open':''} ${fAct?'act':''}" onclick="event.stopPropagation(); toggleColFilt('${fKey}')">Filters</button>`:''}<span class="n">${filtered?items.length+' of '+inCol.length:inCol.length}</span><span class="${status==='done'?'':'m-only'} fold-chev"></span></div>${isVideo?`<div class="col-f ${colFilt.has(fKey)?'open':''}">${filterBar(fKey, allSeries)}</div>`:''}${cards}</div>`;
   }).join('');
   const all = entries.map(e=>e.t);
   return `
@@ -5901,7 +5932,7 @@ function ideasOnlyView(){
   const ideaCols = COLS.map(([status,colLabel])=>{
     const items = state.ideas.filter(i=>(i.status||'backlog')===status);
     const cards = items.length ? items.map(ideaCard).join('') : `<div class="empty-col">Nothing here yet.</div>`;
-    return `<div class="col ${colFolded('ideas|'+status,status)?'folded':''}" data-dropcol="${status}"><div class="col-head" onclick="toggleCol('ideas|${status}','${status}')"><h4>${colLabel}</h4><span class="n">${items.length}</span><span class="m-only fold-chev"></span></div>${cards}</div>`;
+    return `<div class="col ${colFolded('ideas|'+status,status)?'folded':''}" data-dropcol="${status}"><div class="col-head" onclick="toggleCol('ideas|${status}','${status}')"><h4>${colLabel}</h4><span class="n">${items.length}</span><span class="${status==='done'?'':'m-only'} fold-chev"></span></div>${cards}</div>`;
   }).join('');
 
   return `
@@ -7091,6 +7122,8 @@ function markDate(el){
 }
 ['input','change','blur'].forEach(ev=>document.addEventListener(ev, e=>{ if(e.target && e.target.type==='date') markDate(e.target); }, true));
 function render(){
+  const pageKey = view.stream + ':' + (view.subarea||'') + ':' + (typeof videoSeries!=='undefined' ? videoSeries : '');
+  if(pageKey!==lastPage){ pageOpened(); lastPage = pageKey; }
   if(state){ const a = autoPromote(), b = linkVideoClosure(), d = migrateFilmedTitles(), c = repairSeriesCodes(), e = migrateFilmedPlaceNames(), f = dropLocationFromNames(), g = syncRegisterWithBoard(), h = syncReadingFromConcepts(), i = syncPlaceVisits(); if(a || b || c || d || e || f || g || h || i) save(); }
   document.body.classList.remove('task-dragging');
   const root = document.getElementById('root');
